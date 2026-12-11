@@ -1,0 +1,2462 @@
+<!doctype html>
+<!--
+  미스터리 주식 탐정 — 공개 배포용 단일 파일 버전
+  이 파일 하나(index.html)만 있으면 됩니다. CSS와 JavaScript가 모두 안에 들어 있어요.
+  · Git: 저장소에 index.html 로 올려 GitHub Pages 등으로 공개
+  · Render: Static Site 로 만들고 Publish Directory 에 이 파일이 있는 폴더 지정
+  별도 JS 파일이나 서버, 데이터베이스는 필요 없습니다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="의뢰자 우삭이의 1,000만 원을 맡아 단서를 추리하며 8개 가상 회사를 거래하는 미스터리 주식 탐정 게임" />
+<link rel="icon" href="data:," />
+<title>미스터리 주식 탐정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --text:#101114; --dim:#4d535c; --faint:#7c838d;
+  --border:rgba(16,17,20,.09); --accent:#0071e3; --up:#e03131; --down:#1668dc;
+  --highlight:#ffd60a; --radius:20px;
+  --shadow:0 8px 32px rgba(16,24,40,.08),0 1px 3px rgba(16,24,40,.05);
+  --shadow-sm:0 4px 18px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.01em;line-height:1.45;
+  padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0}
+button,input,select{min-height:36px}
+input,select{font:inherit;color:var(--text)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 8px}
+@media(min-width:720px){.wrap{padding:28px 24px 8px}}
+.glass{
+  background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.6));
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid rgba(16,17,20,.07);border-radius:var(--radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),var(--shadow-sm);
+}
+.glass-strong{
+  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(248,249,251,.84));
+  -webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
+  border:1px solid rgba(16,17,20,.08);border-radius:24px;
+  box-shadow:inset 0 1px 0 #fff,var(--shadow);
+}
+.glass-tint{background:rgba(242,244,247,.8);border:1px solid rgba(16,17,20,.06);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.glass-dark{
+  background:linear-gradient(160deg,rgba(38,40,46,.94),rgba(16,17,20,.96));color:#fff;
+  border:1px solid rgba(255,255,255,.14);border-radius:24px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 36px rgba(16,17,20,.22);
+}
+h1,h2,h3{margin:0;letter-spacing:-.03em}
+p{margin:0}
+.dim{color:var(--dim)} .faint{color:var(--faint)} .small{font-size:13px} .tiny{font-size:12px}
+.bold{font-weight:700} .xbold{font-weight:800}
+.up{color:var(--up)} .down{color:var(--down)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;
+  transition:transform .12s ease,opacity .12s ease;min-height:44px;text-align:center;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(0,113,227,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-dark{background:#101114;color:#fff;box-shadow:0 6px 18px rgba(16,17,20,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-ghost{background:rgba(118,128,142,.13);color:var(--text)}
+.btn-buy{background:var(--up);color:#fff;box-shadow:0 6px 18px rgba(224,49,49,.28)}
+.btn-sell{background:var(--down);color:#fff;box-shadow:0 6px 18px rgba(22,104,220,.28)}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.btn-block{width:100%}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;
+  font-size:12px;font-weight:700;background:rgba(118,128,142,.13);color:var(--dim);white-space:nowrap;
+}
+.chip-up{background:rgba(224,49,49,.1);color:var(--up)}
+.chip-down{background:rgba(22,104,220,.1);color:var(--down)}
+.chip-gold{background:rgba(255,214,10,.32);color:#6b5600}
+.chip-dark{background:#101114;color:#fff}
+.tag{
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;
+  border-radius:13px;letter-spacing:-.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+}
+.segmented{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(118,128,142,.14);box-shadow:inset 0 1px 2px rgba(16,17,20,.05)}
+.segmented button{flex:1;border-radius:999px;padding:7px 8px;font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;min-height:36px}
+.segmented button[aria-pressed="true"]{background:rgba(255,255,255,.97);color:var(--text);box-shadow:0 2px 8px rgba(16,24,40,.14),inset 0 1px 0 #fff}
+.segmented button.seg-buy[aria-pressed="true"]{background:var(--up);color:#fff}
+.segmented button.seg-sell[aria-pressed="true"]{background:var(--down);color:#fff}
+.field{
+  width:100%;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.9);
+  padding:10px 14px;font-size:16px;font-weight:700;outline:none;
+}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,113,227,.18)}
+select.field{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234d535c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.grid2>*{min-width:0}
+@media(min-width:680px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:680px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:12px 14px}
+.stat .k{font-size:12px;font-weight:700;color:var(--faint)}
+.stat .v{font-size:17px;font-weight:800;margin-top:2px}
+.row-btn{width:100%;text-align:left;display:block}
+.co-row{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left;border-radius:var(--radius)}
+.co-row:active{background:rgba(118,128,142,.08)}
+@media(max-width:430px){.co-row>svg{display:none}}
+.hold-row{display:flex;align-items:center;gap:12px;padding:12px 16px;width:100%;text-align:left}
+.hold-row + .hold-row{border-top:1px solid var(--border)}
+.tabbar{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:40;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;gap:2px;padding:5px;border-radius:999px;max-width:calc(100vw - 24px);
+  background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.68));
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+  border:1px solid rgba(16,17,20,.08);box-shadow:inset 0 1px 0 #fff,0 14px 40px rgba(16,24,40,.16);
+}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:999px;
+  padding:7px 16px;font-size:11px;font-weight:700;color:var(--dim);position:relative;min-height:48px;justify-content:center;white-space:nowrap;flex-shrink:0;
+}
+@media(max-width:420px){.tabbar button{padding:7px 12px}}
+.tabbar button[aria-pressed="true"]{background:#101114;color:#fff;box-shadow:0 4px 14px rgba(16,17,20,.3)}
+.tabbar svg{width:20px;height:20px}
+.tab-badge{
+  position:absolute;top:2px;right:6px;min-width:17px;height:17px;border-radius:999px;padding:0 4px;
+  background:var(--up);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.modal-back{
+  position:fixed;inset:0;z-index:60;background:rgba(16,17,20,.42);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-end;justify-content:center;padding:14px;
+  padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+@media(min-width:680px){.modal-back{align-items:center}}
+.modal{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;padding:22px}
+.toast{
+  position:fixed;left:16px;right:16px;z-index:70;margin:0 auto;max-width:520px;
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:13px 16px;border-radius:18px;font-size:14px;font-weight:700;
+  background:linear-gradient(160deg,rgba(38,40,46,.95),rgba(16,17,20,.97));color:#fff;
+  box-shadow:0 12px 36px rgba(16,17,20,.28);border:1px solid rgba(255,255,255,.14);
+}
+.toast.err{background:linear-gradient(160deg,rgba(224,49,49,.96),rgba(190,30,30,.97))}
+@keyframes rise-in{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.rise-in{animation:rise-in .32s ease-out both}
+@keyframes stamp-in{0%{transform:scale(1.6) rotate(-16deg);opacity:0}60%{transform:scale(.96) rotate(-9deg);opacity:1}100%{transform:scale(1) rotate(-9deg);opacity:1}}
+.stamp-in{animation:stamp-in .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.pulse-dot{animation:pulse-dot 1.6s ease-in-out infinite}
+@keyframes flash-up{0%{background-color:rgba(224,49,49,.1)}100%{background-color:transparent}}
+@keyframes flash-down{0%{background-color:rgba(22,104,220,.1)}100%{background-color:transparent}}
+.flash-up{animation:flash-up .9s ease-out}
+.flash-down{animation:flash-down .9s ease-out}
+@media(prefers-reduced-motion:reduce){.rise-in,.stamp-in,.pulse-dot,.flash-up,.flash-down{animation:none}}
+.book-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 10px;font-size:13px;border-radius:8px}
+.bar-track{height:8px;border-radius:999px;background:rgba(118,128,142,.16);overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:999px}
+.supply-row{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:10px;font-size:13px;padding:5px 0}
+.mark-btn{border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;background:rgba(118,128,142,.13);color:var(--dim);min-height:38px}
+.mark-btn[aria-pressed="true"]{background:#101114;color:#fff}
+.quick-btn{border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:rgba(118,128,142,.13);min-height:36px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+details.how summary{cursor:pointer;font-weight:800;padding:6px 0;min-height:36px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="overlay"></div>
+<script>
+"use strict";
+/* ============================================================
+   게임 엔진 — 숨은 진실(실적 서프라이즈), 단서 생성, 반전, 라이벌
+   ============================================================ */
+var START_CASH = 1e7;
+var TOTAL_DAYS = 10;
+var COMPANIES = [
+  {
+    id: "gungdengi",
+    name: "궁뎅이",
+    code: "100101",
+    sector: "생활용품 · 방석",
+    desc: "인체공학 궁뎅이 방석으로 유명한 생활용품 회사. 재택근무 붐의 수혜주로 꼽힌다.",
+    item: "궁뎅이 방석",
+    basePrice: 8450,
+    volatility: 2.6,
+    beta: 0.9,
+    tag: "궁뎅",
+    color: "#e86a92"
+  },
+  {
+    id: "ribu",
+    name: "리부추곱창",
+    code: "100202",
+    sector: "외식 · 곱창 프랜차이즈",
+    desc: "부추를 산처럼 쌓아주는 곱창 프랜차이즈. 전국 가맹점 확장에 속도를 내고 있다.",
+    item: "부추곱창",
+    basePrice: 12700,
+    volatility: 3,
+    beta: 1.1,
+    tag: "리부",
+    color: "#d9534f"
+  },
+  {
+    id: "myeong",
+    name: "명재현공중전화사업",
+    code: "100303",
+    sector: "통신 인프라 · 공중전화",
+    desc: "전국 공중전화 부스를 운영하는 레트로 통신 사업자. 부스를 무인 카페로 바꾸는 중이다.",
+    item: "공중전화 부스",
+    basePrice: 3210,
+    volatility: 2.2,
+    beta: 0.7,
+    tag: "명재",
+    color: "#3a7bd5"
+  },
+  {
+    id: "tiki",
+    name: "티키타카리듬에맞춰스핀기타",
+    code: "100404",
+    sector: "게임 · 악기",
+    desc: "리듬에 맞춰 기타를 돌리는 스핀 기타와 리듬게임을 만드는 회사. 해외 팬덤이 두텁다.",
+    item: "스핀 기타",
+    basePrice: 43800,
+    volatility: 3.6,
+    beta: 1.3,
+    tag: "티키",
+    color: "#8e44ad"
+  },
+  {
+    id: "sanu",
+    name: "산우영치킨집에서 치킨 산 우영",
+    code: "100505",
+    sector: "외식 · 치킨 프랜차이즈",
+    desc: "우영이 치킨을 샀다는 전설에서 시작된 치킨 프랜차이즈. 배달 앱 순위가 늘 화제다.",
+    item: "치킨",
+    basePrice: 18950,
+    volatility: 2.8,
+    beta: 1,
+    tag: "산우",
+    color: "#e67e22"
+  },
+  {
+    id: "jang",
+    name: "장혁이부릅니다언영이야",
+    code: "100606",
+    sector: "엔터 · 음원/공연",
+    desc: "장혁이 부르는 '언영이야'로 대박 난 엔터 회사. 공연과 음원 매출이 핵심이다.",
+    item: "'언영이야' 공연",
+    basePrice: 6620,
+    volatility: 3.4,
+    beta: 1.2,
+    tag: "장혁",
+    color: "#c0392b"
+  },
+  {
+    id: "dono",
+    name: "도노코인노래방",
+    code: "100707",
+    sector: "여가 · 코인노래방",
+    desc: "전국에 코인노래방을 운영하는 여가 체인. 심야 시간대 매출 비중이 높다.",
+    item: "코인노래방",
+    basePrice: 9740,
+    volatility: 2.5,
+    beta: 0.95,
+    tag: "도노",
+    color: "#16a085"
+  },
+  {
+    id: "kim",
+    name: "김동현의우프제작소",
+    code: "100808",
+    sector: "반려동물 용품",
+    desc: "김동현이 만든 반려동물 용품 제작소. '우프' 브랜드 간식과 장난감이 주력이다.",
+    item: "우프 간식",
+    basePrice: 26100,
+    volatility: 3.1,
+    beta: 1.15,
+    tag: "우프",
+    color: "#27ae60"
+  }
+];
+function defOf(id) {
+  const d = COMPANIES.find((c) => c.id === id);
+  if (!d)
+    throw new Error("알 수 없는 종목입니다.");
+  return d;
+}
+var rand = (min, max) => min + Math.random() * (max - min);
+var randInt = (min, max) => Math.floor(rand(min, max + 1));
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1;i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+function tickSize(price) {
+  if (price < 2000)
+    return 1;
+  if (price < 5000)
+    return 5;
+  if (price < 20000)
+    return 10;
+  if (price < 50000)
+    return 50;
+  if (price < 200000)
+    return 100;
+  if (price < 500000)
+    return 500;
+  return 1000;
+}
+function tickRound(price) {
+  const t = tickSize(price);
+  return Math.max(t, Math.round(price / t) * t);
+}
+var TRUTH_REVEAL = {
+  jackpot: [38, 62],
+  good: [16, 32],
+  flat: [-6, 9],
+  bad: [-30, -16],
+  bomb: [-55, -36]
+};
+var TRUTH_DRIFT = {
+  jackpot: 1.7,
+  good: 0.95,
+  flat: 0.05,
+  bad: -0.95,
+  bomb: -1.8
+};
+var TRUTH_LABEL = {
+  jackpot: "대박 실적 서프라이즈",
+  good: "호실적",
+  flat: "시장 예상 부합",
+  bad: "실적 부진",
+  bomb: "어닝 쇼크"
+};
+function financials(truth) {
+  switch (truth) {
+    case "jackpot":
+      return { per: Math.round(rand(7, 19)), growth: Math.round(rand(18, 58)), debt: Math.round(rand(25, 95)) };
+    case "good":
+      return { per: Math.round(rand(9, 24)), growth: Math.round(rand(8, 32)), debt: Math.round(rand(45, 125)) };
+    case "flat":
+      return { per: Math.round(rand(11, 30)), growth: Math.round(rand(-4, 14)), debt: Math.round(rand(60, 165)) };
+    case "bad":
+      return {
+        per: Math.random() < 0.35 ? null : Math.round(rand(18, 48)),
+        growth: Math.round(rand(-18, 4)),
+        debt: Math.round(rand(110, 235))
+      };
+    case "bomb":
+      return {
+        per: Math.random() < 0.65 ? null : Math.round(rand(25, 60)),
+        growth: Math.round(rand(-34, -6)),
+        debt: Math.round(rand(170, 330))
+      };
+  }
+}
+function seedHistory(basePrice, volatility) {
+  const candles = [];
+  let price = basePrice * rand(0.82, 1.12);
+  for (let d = -23;d <= 0; d++) {
+    const open = price;
+    const pct = rand(-1, 1) * volatility * 1.15;
+    const close = Math.max(100, open * (1 + pct / 100));
+    const high = Math.max(open, close) * (1 + rand(0, 0.012));
+    const low = Math.min(open, close) * (1 - rand(0, 0.012));
+    candles.push({
+      day: d,
+      open: tickRound(open),
+      high: tickRound(high),
+      low: tickRound(low),
+      close: tickRound(close),
+      volume: randInt(40000, 900000)
+    });
+    price = close;
+  }
+  const last = candles[candles.length - 1];
+  if (last) {
+    const scale = basePrice / last.close;
+    for (const c of candles) {
+      c.open = tickRound(c.open * scale);
+      c.high = tickRound(c.high * scale);
+      c.low = tickRound(c.low * scale);
+      c.close = tickRound(c.close * scale);
+    }
+    last.close = basePrice;
+    last.high = Math.max(last.high, basePrice);
+    last.low = Math.min(last.low, basePrice);
+  }
+  return candles;
+}
+var CLUE_ACCURACY = {
+  공시: 0.92,
+  내부고발: 0.86,
+  탐문수사: 0.88,
+  뉴스: 0.7,
+  애널리스트: 0.64,
+  소문: 0.46,
+  익명제보: 0.5
+};
+var CLUE_IMPACT = {
+  공시: 2.9,
+  내부고발: 3.1,
+  탐문수사: 0,
+  뉴스: 1.6,
+  애널리스트: 1.2,
+  소문: 2.4,
+  익명제보: 2.8
+};
+var CLUE_SOURCES = {
+  공시: ["전자공시시스템"],
+  내부고발: ["익명 내부자"],
+  탐문수사: ["탐정 직접 확인"],
+  뉴스: ["탐정일보 김기자", "경제신문 박기자", "시장속보 이기자"],
+  애널리스트: ["한빛증권 최애널", "대양증권 정애널", "미래증권 한애널"],
+  소문: ["찌라시 '주식고수99'", "커뮤니티 '개미들의방'", "익명 제보자 K", "유튜버 '떡상연구소'"],
+  익명제보: ["익명의 제보자"]
+};
+function rollSourceAccuracy() {
+  const map = {};
+  for (const s of CLUE_SOURCES["소문"])
+    map[s] = rand(0.18, 0.72);
+  for (const s of CLUE_SOURCES["뉴스"])
+    map[s] = rand(0.52, 0.88);
+  for (const s of CLUE_SOURCES["애널리스트"])
+    map[s] = rand(0.45, 0.82);
+  return map;
+}
+function pickSource(type) {
+  const pool = CLUE_SOURCES[type];
+  return pool[randInt(0, pool.length - 1)] ?? pool[0] ?? "";
+}
+var TEMPLATES = {
+  "공시+": [
+    { title: "[공시] {name}, 대형 공급 계약 체결", body: "{name}이(가) {item} 관련 대형 공급 계약을 체결했다고 공시했다. 계약 규모는 지난해 매출의 상당 부분에 달한다." },
+    { title: "[공시] {name}, 잠정 매출 증가 발표", body: "{name}의 잠정 매출이 전년 동기 대비 크게 늘었다는 공시가 나왔다. 실적 발표를 앞둔 신호로 읽힌다." },
+    { title: "[공시] {name}, 자사주 매입 결정", body: "{name} 이사회가 자사주 매입을 결의했다. 보통 주가가 저평가됐다는 경영진의 판단으로 해석된다." }
+  ],
+  "공시-": [
+    { title: "[공시] {name}, 소송 관련 충당금 설정", body: "{name}이(가) 진행 중인 소송에 대비해 충당금을 설정했다고 공시했다. 실적에 부담이 될 수 있다." },
+    { title: "[공시] {name}, 주요 거래처 계약 해지", body: "{name}의 주요 거래처가 계약 해지를 통보했다는 공시가 나왔다. {item} 매출 감소가 우려된다." },
+    { title: "[공시] {name}, 유상증자 결정", body: "{name}이(가) 운영자금 확보를 위해 유상증자를 결정했다. 기존 주주 지분 희석 우려가 나온다." }
+  ],
+  "뉴스+": [
+    { title: "{name}, {item} 품절 대란… 줄 서는 고객들", body: "{name}의 {item}이(가) 곳곳에서 품절되며 화제다. 현장에서는 '물량이 없어서 못 판다'는 말이 나온다." },
+    { title: "{name} 신제품, 사전예약 역대 최고", body: "{name}의 신제품 사전예약이 역대 최고치를 기록했다. 업계는 이번 분기 실적을 주목하고 있다." },
+    { title: "해외에서 터진 {name}, 수출 문의 쇄도", body: "{name}의 {item}이(가) 해외 SNS에서 입소문을 타며 수출 문의가 쇄도하고 있다는 보도다." }
+  ],
+  "뉴스-": [
+    { title: "{name}, 원자재 가격 급등에 원가 부담", body: "{name}의 핵심 원자재 가격이 급등하면서 수익성 악화 우려가 제기됐다. 가격 인상 카드를 만지작거리고 있다." },
+    { title: "{name} 매장, 한산한 풍경… 발길 뚝", body: "주말에도 {name} 매장이 한산하다는 현장 보도가 나왔다. {item} 인기가 시들해진 것 아니냐는 지적이다." },
+    { title: "{name}, 임원 줄사퇴설에 술렁", body: "{name}의 핵심 임원들이 잇달아 사의를 표했다는 보도가 나왔다. 회사는 '사실무근'이라고 밝혔다." }
+  ],
+  "소문+": [
+    { title: "[소문] {name}, 대기업 인수설 솔솔", body: "증권가 찌라시에 {name} 인수설이 돌고 있다. 근거는 '아는 형이 그 회사 다닌다'는 것뿐이다." },
+    { title: "[소문] {name} 실적, 예상보다 훨씬 좋다더라", body: "커뮤니티에 {name}의 이번 분기 실적이 시장 예상보다 훨씬 좋다는 글이 퍼지고 있다. 출처는 불명확하다." },
+    { title: "[소문] 유명인이 {name} {item}에 빠졌다?", body: "유명 연예인이 {name}의 {item}을(를) 애용한다는 소문이 돌며 개미들이 몰리고 있다." }
+  ],
+  "소문-": [
+    { title: "[소문] {name}, 회계 문제 터진다?", body: "{name}에 회계 문제가 있다는 익명의 글이 퍼지고 있다. 회사는 아직 공식 입장을 내지 않았다." },
+    { title: "[소문] {name} 대표, 주식 팔고 튀었다설", body: "{name} 대표가 보유 주식을 대량 매도했다는 소문이 돌고 있다. 확인된 바는 없다." },
+    { title: "[소문] {name} {item}, 안전성 논란", body: "{name}의 {item} 안전성에 문제가 있다는 소문이 확산 중이다. 진위 여부는 확인되지 않았다." }
+  ],
+  "애널리스트+": [
+    { title: '증권사 "{name}, 목표주가 상향"', body: "한 증권사가 {name}의 목표주가를 올리며 '실적 발표에서 서프라이즈가 나올 것'이라고 전망했다." },
+    { title: '애널리스트 "{name} 저평가 구간"', body: "담당 애널리스트는 {name}이(가) 동종 업계 대비 저평가 상태라며 매수를 추천했다." }
+  ],
+  "애널리스트-": [
+    { title: '증권사 "{name}, 실적 하향 조정"', body: "한 증권사가 {name}의 실적 전망치를 낮추며 투자의견을 '중립'으로 하향했다." },
+    { title: '애널리스트 "{name} 고평가, 조심해야"', body: "담당 애널리스트는 {name}의 주가가 실적 대비 과도하게 올랐다며 차익 실현을 권했다." }
+  ],
+  "내부고발+": [
+    { title: '[내부 고발] "{name} 공장, 밤새 풀가동 중"', body: '익명의 내부 직원이 제보했다. "{name} 생산라인이 주문을 맞추려고 밤새 돌아가고 있어요. 이런 적은 처음입니다."' },
+    { title: '[내부 고발] "{name}, 역대급 계약 준비 중"', body: "내부 제보에 따르면 {name}이(가) 역대급 규모의 계약 발표를 준비 중이라고 한다. 제보자는 계약서 일부를 봤다고 주장했다." }
+  ],
+  "내부고발-": [
+    { title: '[내부 고발] "{name}, 재고가 산처럼 쌓였어요"', body: '익명의 내부 직원이 제보했다. "{name} 창고에 {item} 재고가 산처럼 쌓여 있어요. 팔리질 않습니다."' },
+    { title: '[내부 고발] "{name} 실적 발표, 각오하세요"', body: "내부 제보자가 {name}의 실적이 시장 예상보다 훨씬 나쁠 것이라고 경고했다. 경영진 회의 분위기가 무겁다고 한다." }
+  ],
+  "탐문수사+": [
+    { title: "[탐문 수사] {name} 관계자, 자신감 넘치는 표정", body: '탐정이 {name} 관계자를 탐문한 결과, 실적 발표를 앞두고 분위기가 밝았다. "숫자로 보여드리죠"라는 답이 돌아왔다.' },
+    { title: "[탐문 수사] {name} 거래처, 주문량 급증 확인", body: "탐문 결과 {name} 거래처들의 주문량이 눈에 띄게 늘어난 정황이 확인됐다. 장부가 거짓말을 하진 않는다." }
+  ],
+  "탐문수사-": [
+    { title: "[탐문 수사] {name} 관계자, 말 아끼는 분위기", body: "탐정이 {name} 관계자를 탐문했지만 답변을 피했다. 실적 질문에만 유독 말이 짧아지는 게 수상하다." },
+    { title: "[탐문 수사] {name} 거래처, 주문 축소 정황", body: "탐문 결과 {name} 거래처들이 주문을 줄이고 있다는 정황이 포착됐다. 재고 부담이 커 보인다는 증언도 있었다." }
+  ],
+  "익명제보+": [
+    { title: '[익명 제보] "{name}, 곧 큰 발표가 있을 겁니다"', body: "신원을 밝히지 않은 제보자가 {name}에 대해 '실적 발표 전에 큰 소식이 터질 것'이라고 주장했다. 근거 자료는 제시하지 않았다." }
+  ],
+  "익명제보-": [
+    { title: '[익명 제보] "{name}, 속을 들여다보면 다릅니다"', body: "신원을 밝히지 않은 제보자가 {name}의 겉모습과 실제가 다르다고 주장했다. 근거 자료는 제시하지 않았다." }
+  ]
+};
+function makeClue(state, company, type, day) {
+  const def = defOf(company.id);
+  const source = pickSource(type);
+  const truthDir = company.revealPct >= 8 ? 1 : company.revealPct <= -8 ? -1 : 0;
+  let sentiment;
+  if (truthDir === 0) {
+    sentiment = Math.random() < 0.5 ? 1 : -1;
+  } else {
+    const sourceAcc = state.sourceAccuracy[source];
+    const accuracy = sourceAcc === undefined ? CLUE_ACCURACY[type] : CLUE_ACCURACY[type] * 0.35 + sourceAcc * 0.65;
+    const accurate = Math.random() < accuracy;
+    sentiment = accurate ? truthDir : -truthDir;
+  }
+  const fake = truthDir !== 0 && sentiment !== truthDir;
+  const pool = TEMPLATES[`${type}${sentiment > 0 ? "+" : "-"}`] ?? [];
+  const tpl = pool[randInt(0, pool.length - 1)] ?? { title: "{name} 소식", body: "" };
+  const fill = (s) => s.replaceAll("{name}", def.name).replaceAll("{item}", def.item);
+  return {
+    id: state.nextId++,
+    day,
+    companyId: company.id,
+    type,
+    sentiment,
+    title: fill(tpl.title),
+    body: fill(tpl.body),
+    fake,
+    source,
+    verdict: null,
+    foreshadow: false
+  };
+}
+function generateDailyClues(state, day, count = 3) {
+  const types = ["소문", "소문", "뉴스", "뉴스", "공시", "애널리스트", "내부고발", "소문"];
+  const clues = [];
+  const usedToday = new Set;
+  for (let i = 0;i < count; i++) {
+    const sorted = [...state.companies].sort((a, b) => {
+      const ca = state.clues.filter((c) => c.companyId === a.id).length + (usedToday.has(a.id) ? 10 : 0);
+      const cb = state.clues.filter((c) => c.companyId === b.id).length + (usedToday.has(b.id) ? 10 : 0);
+      return ca - cb + rand(-1.5, 1.5);
+    });
+    const company = sorted[0];
+    if (!company)
+      break;
+    usedToday.add(company.id);
+    const type = types[randInt(0, types.length - 1)] ?? "소문";
+    clues.push(makeClue(state, company, type, day));
+  }
+  return clues;
+}
+var TWIST_SCRIPT = {
+  1: {
+    1: [
+      {
+        role: "decoy",
+        type: "뉴스",
+        sentiment: 1,
+        fake: true,
+        title: "{name}, 역대급 실적 예고에 시장 환호",
+        body: "{name}의 매출이 폭발적으로 늘고 있다는 보도가 쏟아지고 있다. 재무제표만 봐도 성장률과 수익성이 8개 회사 중 단연 돋보인다. 모두가 이 회사를 주목하고 있다."
+      },
+      {
+        role: "gem",
+        type: "뉴스",
+        sentiment: -1,
+        fake: true,
+        title: "{name}, 적자에 빚까지… 시장이 외면하는 회사",
+        body: "{name}은(는) 적자가 이어지고 부채비율도 높아 투자자들의 관심 밖에 있다. 실적 발표에서도 기대할 게 없다는 평가가 지배적이다."
+      }
+    ],
+    2: [
+      {
+        role: "decoy",
+        type: "공시",
+        sentiment: -1,
+        fake: false,
+        title: "[공시] {name}, 감사인 교체… 사유는 '계약 만료'",
+        body: "자세히 보면 이상하다. {name}의 매출은 급증했는데 영업현금흐름은 마이너스이고, 매출채권이 매출보다 빠르게 불어나고 있다. 돈이 들어오지 않는 매출, 감사인까지 교체됐다."
+      }
+    ],
+    3: [
+      {
+        role: "gem",
+        type: "공시",
+        sentiment: 1,
+        fake: false,
+        title: "[공시] {name}, 자회사 지분 가치 재평가 착수",
+        body: "{name}이(가) 오래전 장부가로만 잡아둔 자회사 지분의 공정가치 재평가에 착수했다고 공시했다. 시장이 주목하지 않는 조용한 공시다. 그 자회사의 실제 가치는 장부가의 수십 배라는 이야기도 있다."
+      }
+    ],
+    4: [
+      {
+        role: "decoy",
+        type: "익명제보",
+        sentiment: 1,
+        fake: true,
+        title: '[익명 제보] "{name}, 곧 대형 계약 발표합니다. 지금 사세요"',
+        body: "익명의 제보자가 {name}의 대형 계약 소식을 확신하며 매수를 부추겼다. 그런데 제보의 말투가 어딘가 세력의 홍보 문구처럼 매끄럽다. 진짜 제보일까, 미끼일까?"
+      }
+    ],
+    5: [
+      {
+        role: "decoy",
+        type: "내부고발",
+        sentiment: -1,
+        fake: false,
+        title: '[내부 고발] "{name}, 장부 숫자와 창고 재고가 안 맞아요"',
+        body: '익명의 내부 직원이 제보했다. "{name}의 장부상 매출과 실제 출고량이 맞지 않습니다. 창고 재고는 쌓이는데 매출만 늘어난다고 나와요."'
+      }
+    ],
+    6: [
+      {
+        role: "gem",
+        type: "공시",
+        sentiment: 1,
+        fake: false,
+        title: "[공시] {name} 대주주, 장내에서 지분 매수",
+        body: "모두가 외면하는 {name}의 주식을 대주주가 장내에서 사들이고 있다는 공시가 나왔다. 내부 사정을 가장 잘 아는 사람이, 가장 쌀 때 사고 있다."
+      }
+    ],
+    7: [
+      {
+        role: "gem",
+        type: "익명제보",
+        sentiment: 1,
+        fake: false,
+        title: '[익명 제보] "{name}의 본업 말고, 자회사를 보세요"',
+        body: '익명의 제보자가 짧은 메시지를 남겼다. "{name}의 적자만 보지 마세요. 그 회사가 들고 있는 자회사 지분이 진짜 자산입니다." 근거는 없지만, 며칠 전 공시와 묘하게 맞아떨어진다.'
+      }
+    ],
+    8: [
+      {
+        role: "decoy",
+        type: "애널리스트",
+        sentiment: -1,
+        fake: false,
+        title: '애널리스트 "{name}, 이익은 느는데 현금은 어디로?"',
+        body: '한 애널리스트가 {name}의 현금흐름을 지적했다. "이익은 사상 최대라는데 현금은 오히려 줄고 있다. 매출채권과 재고가 그 차이를 설명한다. 실적 발표에서 확인이 필요하다."'
+      },
+      {
+        role: "gem",
+        type: "소문",
+        sentiment: 1,
+        fake: false,
+        title: "[소문] {name} 자회사, 상장 추진설",
+        body: "{name}의 자회사가 상장을 추진 중이라는 소문이 돌기 시작했다. 사실이라면 지분 가치가 장부가와는 비교도 안 되게 뛴다. 아직은 소문일 뿐이다."
+      }
+    ]
+  },
+  2: {
+    1: [
+      {
+        role: "decoy",
+        type: "소문",
+        sentiment: 1,
+        fake: true,
+        title: "[소문] {name}에 세력 붙었다, 곧 상한가 행진",
+        body: "{name}에 큰손 세력이 붙었다는 소문이 시장을 달구고 있다. 재무 지표도 좋아 보이고, 거래량이 늘며 주가가 들썩인다. 모두가 이 종목을 쳐다보고 있다."
+      },
+      {
+        role: "gem",
+        type: "뉴스",
+        sentiment: -1,
+        fake: true,
+        title: "{name}, 적자 지속에 투자자들 등 돌려",
+        body: "{name}은(는) 적자와 높은 부채로 시장에서 외면받고 있다. 실적 발표에서도 반전은 없을 거라는 평가가 지배적이다."
+      }
+    ],
+    2: [
+      {
+        role: "decoy",
+        type: "뉴스",
+        sentiment: -1,
+        fake: false,
+        title: "{name}, 유통주식이 적어 소액으로도 출렁",
+        body: "자세히 보면 {name}은(는) 시장에서 거래되는 주식 수가 적어 적은 돈으로도 가격이 크게 흔들리는 구조다. 거래량이 급증하는 날에도 기관은 오히려 팔고 있었다."
+      }
+    ],
+    3: [
+      {
+        role: "gem",
+        type: "공시",
+        sentiment: 1,
+        fake: false,
+        title: "[공시] {name}, 핵심 기술 특허 등록 완료",
+        body: "{name}이(가) 수년간 개발해온 핵심 기술의 특허 등록을 마쳤다고 조용히 공시했다. 적자 회사라는 이미지 뒤에, 업계가 탐내는 기술이 숨어 있었다."
+      }
+    ],
+    4: [
+      {
+        role: "decoy",
+        type: "익명제보",
+        sentiment: 1,
+        fake: true,
+        title: '[익명 제보] "{name}, 세력이 목표가까지 끌고 갑니다"',
+        body: "익명의 제보자가 {name}의 목표가를 확신하며 매수를 부추겼다. 그런데 제보의 말투가 세력의 홍보 문구처럼 매끄럽다. 진짜 제보일까, 물량을 떠넘기려는 미끼일까?"
+      }
+    ],
+    5: [
+      {
+        role: "decoy",
+        type: "내부고발",
+        sentiment: -1,
+        fake: false,
+        title: '[내부 고발] "{name}, 작전 세력이 물량 떠넘길 준비 중"',
+        body: '익명의 내부 직원이 제보했다. "{name} 주가를 끌어올린 세력이 개인 투자자들에게 물량을 넘기고 빠져나갈 준비를 하고 있어요. 호가창의 매수벽도 대부분 허수입니다."'
+      }
+    ],
+    6: [
+      {
+        role: "gem",
+        type: "뉴스",
+        sentiment: 1,
+        fake: false,
+        title: "{name}, 특허 소송에서 승소… 기술 가치 재조명",
+        body: "{name}이(가) 경쟁사를 상대로 한 특허 소송에서 승소했다. 업계에서는 이 특허의 라이선스 가치가 회사 시가총액을 웃돌 수 있다는 말까지 나온다."
+      }
+    ],
+    7: [
+      {
+        role: "gem",
+        type: "익명제보",
+        sentiment: 1,
+        fake: false,
+        title: '[익명 제보] "{name}의 적자 말고, 특허를 보세요"',
+        body: '익명의 제보자가 짧은 메시지를 남겼다. "{name}의 재무제표만 보지 마세요. 그 특허를 사려는 대기업이 줄을 섰습니다." 근거는 없지만, 며칠 전 공시와 묘하게 맞아떨어진다.'
+      }
+    ],
+    8: [
+      {
+        role: "decoy",
+        type: "공시",
+        sentiment: -1,
+        fake: false,
+        title: "[공시] {name} 대주주, 보유 지분 대량 매도",
+        body: "주가가 한창 오르는 와중에 {name} 대주주가 보유 지분을 대량으로 팔았다는 공시가 나왔다. 가장 잘 아는 사람이, 가장 비쌀 때 팔고 있다."
+      },
+      {
+        role: "gem",
+        type: "소문",
+        sentiment: 1,
+        fake: false,
+        title: "[소문] 대기업, {name} 특허 라이선스 협상 중",
+        body: "대기업이 {name}의 특허 라이선스를 두고 협상 중이라는 소문이 돌기 시작했다. 사실이라면 적자 회사의 가치가 완전히 달라진다. 아직은 소문일 뿐이다."
+      }
+    ]
+  }
+};
+var TWIST_REVEAL = {
+  1: {
+    headline: "반전 공개 — 화려했던 숫자는 가짜였고, 외면받던 회사가 진짜였다",
+    decoy: {
+      role: "decoy",
+      type: "공시",
+      sentiment: -1,
+      fake: false,
+      title: "[공시] {name}, 회계 부정 의혹… 매출 부풀리기 정황",
+      body: "결국 터졌다. {name}이(가) 매출을 부풀려 장부를 꾸몄다는 의혹이 공식화됐다. 현금흐름이 이익을 따라가지 못했던 것, 매출채권 급증, 감사인 교체 — 복선은 처음부터 깔려 있었다."
+    },
+    gem: {
+      role: "gem",
+      type: "공시",
+      sentiment: 1,
+      fake: false,
+      title: "[공시] {name} 자회사, 상장 예비심사 통과… 지분 가치 재평가",
+      body: "{name}의 자회사가 상장 예비심사를 통과했고, 장부가로 잡혀 있던 지분 가치가 수십 배로 재평가됐다. 적자와 부채 뒤에 숨은 진짜 자산이 모습을 드러냈다. 대주주의 매수와 조용한 공시가 복선이었다."
+    }
+  },
+  2: {
+    headline: "반전 공개 — 세력의 작전주는 무너졌고, 외면받던 회사가 진짜였다",
+    decoy: {
+      role: "decoy",
+      type: "뉴스",
+      sentiment: -1,
+      fake: false,
+      title: "{name}, 작전 세력 이탈에 주가 급락",
+      body: "주가를 끌어올리던 세력이 물량을 개인들에게 떠넘기고 사라졌다. 허위 매수벽이 걷히자 주가는 속절없이 무너졌다. 적은 유통주식, 기관의 매도, 대주주의 지분 매도 — 복선은 처음부터 깔려 있었다."
+    },
+    gem: {
+      role: "gem",
+      type: "공시",
+      sentiment: 1,
+      fake: false,
+      title: "[공시] {name}, 핵심 특허 라이선스 대형 계약 체결",
+      body: "{name}이(가) 대기업과 핵심 특허 라이선스 계약을 체결했다. 적자 회사의 가치가 단숨에 뒤집혔다. 조용한 특허 공시와 소송 승소가 복선이었다."
+    }
+  }
+};
+function scriptedClue(state, spec, day) {
+  const companyId = spec.role === "decoy" ? state.twist.decoyId : state.twist.gemId;
+  const company = state.companies.find((c) => c.id === companyId);
+  if (!company)
+    return null;
+  const def = defOf(company.id);
+  const fill = (s) => s.replaceAll("{name}", def.name).replaceAll("{item}", def.item);
+  return {
+    id: state.nextId++,
+    day,
+    companyId: company.id,
+    type: spec.type,
+    sentiment: spec.sentiment,
+    title: fill(spec.title),
+    body: fill(spec.body),
+    fake: spec.fake,
+    source: spec.source ?? pickSource(spec.type),
+    verdict: null,
+    foreshadow: true
+  };
+}
+function scriptedCluesForDay(state, day) {
+  if (!state.twist.decoyId)
+    return [];
+  const specs = TWIST_SCRIPT[state.twist.variant][day] ?? [];
+  return specs.map((spec) => scriptedClue(state, spec, day)).filter((c) => c !== null);
+}
+function rollSpoof(state) {
+  for (const company of state.companies) {
+    if (company.role === "decoy" && !state.twist.revealed) {
+      company.spoof = Math.random() < 0.85 ? 1 : 0;
+    } else if (company.role === "gem" && !state.twist.revealed) {
+      company.spoof = Math.random() < 0.4 ? -1 : 0;
+    } else {
+      company.spoof = Math.random() < 0.22 ? Math.random() < 0.5 ? 1 : -1 : 0;
+    }
+  }
+}
+function rollSupply(company, yesterdayPct) {
+  const scale = Math.round(company.shares / 900);
+  const truthSignal = Math.max(-1, Math.min(1, company.revealPct / 45));
+  const pumped = company.pump !== 0;
+  const institution = Math.round(scale * (truthSignal * rand(0.4, 1.1) + rand(-0.45, 0.45) + (pumped ? -company.pump * rand(0.5, 1) : 0)));
+  const foreign = Math.round(scale * (truthSignal * rand(0.1, 0.6) + rand(-0.7, 0.7)));
+  const retail = Math.round(scale * (yesterdayPct * rand(0.06, 0.16) + rand(-0.4, 0.4) + (pumped ? company.pump * rand(1.2, 2.2) : 0)));
+  return { foreign, institution, retail };
+}
+function maybePump(state, day) {
+  if (day < 2 || state.pumpCount >= 3 || Math.random() > 0.55)
+    return null;
+  const pumpUp = Math.random() < 0.6;
+  const targets = state.companies.filter((c) => c.role === "" && (pumpUp ? c.revealPct <= 2 : c.revealPct >= 14));
+  const company = targets[randInt(0, targets.length - 1)];
+  if (!company)
+    return null;
+  state.pumpCount += 1;
+  company.pump = pumpUp ? 1 : -1;
+  company.supply = rollSupply(company, company.pump * rand(2, 4));
+  const clue = makeClue(state, company, "소문", day);
+  const sentiment = pumpUp ? 1 : -1;
+  const def = defOf(company.id);
+  const pool = TEMPLATES[`소문${sentiment > 0 ? "+" : "-"}`] ?? [];
+  const tpl = pool[randInt(0, pool.length - 1)] ?? { title: "{name} 소식", body: "" };
+  const fill = (s) => s.replaceAll("{name}", def.name).replaceAll("{item}", def.item);
+  clue.sentiment = sentiment;
+  clue.title = fill(tpl.title);
+  clue.body = fill(tpl.body);
+  clue.fake = true;
+  const rumorSources = CLUE_SOURCES["소문"];
+  let worst = rumorSources[0] ?? clue.source;
+  for (const s of rumorSources) {
+    if ((state.sourceAccuracy[s] ?? 1) < (state.sourceAccuracy[worst] ?? 1))
+      worst = s;
+  }
+  clue.source = worst;
+  return clue;
+}
+function rivalAsset(state) {
+  let asset = state.rival.cash;
+  for (const [id, h] of Object.entries(state.rival.holdings)) {
+    asset += h.qty * (state.companies.find((c) => c.id === id)?.price ?? 0);
+  }
+  return Math.round(asset);
+}
+function rivalBuy(state, company, budget, disclose) {
+  const qty = Math.floor(budget / company.price);
+  if (qty < 1)
+    return;
+  const cost = qty * company.price;
+  if (cost > state.rival.cash)
+    return;
+  state.rival.cash -= cost;
+  const h = state.rival.holdings[company.id] ?? { qty: 0, avgPrice: 0 };
+  h.avgPrice = Math.round((h.avgPrice * h.qty + cost) / (h.qty + qty));
+  h.qty += qty;
+  state.rival.holdings[company.id] = h;
+  if (disclose) {
+    state.rival.disclosed.push({ day: state.day, companyId: company.id, side: "buy", qty });
+  }
+}
+function rivalSellAll(state, company, disclose) {
+  const h = state.rival.holdings[company.id];
+  if (!h || h.qty < 1)
+    return;
+  state.rival.cash += h.qty * company.price;
+  if (disclose) {
+    state.rival.disclosed.push({ day: state.day, companyId: company.id, side: "sell", qty: h.qty });
+  }
+  delete state.rival.holdings[company.id];
+}
+function rivalAct(state) {
+  const rival = state.rival;
+  const decoy = state.companies.find((c) => c.id === state.twist.decoyId);
+  const gem = state.companies.find((c) => c.id === state.twist.gemId);
+  if (decoy && gem && !state.twist.revealed) {
+    if (state.day <= 3 && rival.cash > 1e6) {
+      rivalBuy(state, decoy, Math.min(rival.cash * 0.18, 1800000), true);
+    }
+    if (state.day >= 8) {
+      rivalSellAll(state, decoy, true);
+    }
+    if (state.day <= 6 && rival.cash > 800000) {
+      rivalBuy(state, gem, Math.min(rival.cash * 0.08, 800000), Math.random() < 0.18);
+    }
+  }
+  if (rival.bluffCompanyId) {
+    const bluff = state.companies.find((c) => c.id === rival.bluffCompanyId);
+    if (bluff)
+      rivalSellAll(state, bluff, true);
+    rival.bluffCompanyId = null;
+  }
+  for (const id of Object.keys(rival.holdings)) {
+    const company = state.companies.find((c) => c.id === id);
+    if (!company || company.role !== "")
+      continue;
+    const score = company.revealPct + rand(-28, 28);
+    if (score < -6)
+      rivalSellAll(state, company, Math.random() < 0.7);
+  }
+  const scored = state.companies.filter((c) => c.role === "").map((c) => ({ c, score: c.revealPct + rand(-30, 30) })).sort((a, b) => b.score - a.score);
+  const bluffing = state.day >= 2 && state.day <= TOTAL_DAYS - 1 && Math.random() < 0.28;
+  if (bluffing) {
+    const weak = state.companies.filter((c) => c.role === "" && c.revealPct <= -10);
+    const target = weak[randInt(0, weak.length - 1)];
+    if (target && rival.cash > 800000) {
+      rivalBuy(state, target, Math.min(rival.cash * 0.16, 1600000), true);
+      rival.bluffCompanyId = target.id;
+    }
+  }
+  const top = scored[0];
+  if (top && top.score > 4 && rival.cash > 500000) {
+    rivalBuy(state, top.c, rival.cash * rand(0.15, 0.3), Math.random() < 0.65);
+  }
+  const second = scored[1];
+  if (second && second.score > 12 && rival.cash > 1500000 && Math.random() < 0.6) {
+    rivalBuy(state, second.c, rival.cash * rand(0.12, 0.22), Math.random() < 0.5);
+  }
+}
+function newGame() {
+  const cast = shuffle(COMPANIES.map((c) => c.id));
+  const decoyId = cast[0] ?? COMPANIES[0]?.id ?? "";
+  const gemId = cast[1] ?? COMPANIES[1]?.id ?? "";
+  const restTruths = shuffle(["good", "good", "flat", "flat", "bad", "bad"]);
+  let restIdx = 0;
+  const companies = COMPANIES.map((def) => {
+    const role = def.id === decoyId ? "decoy" : def.id === gemId ? "gem" : "";
+    const truth = role === "decoy" ? "bomb" : role === "gem" ? "jackpot" : restTruths[restIdx++] ?? "flat";
+    const [lo, hi] = role === "decoy" ? [-30, -18] : role === "gem" ? [20, 34] : TRUTH_REVEAL[truth];
+    const fin = role === "decoy" ? financials("jackpot") : role === "gem" ? financials("bomb") : financials(truth);
+    return {
+      id: def.id,
+      price: def.basePrice,
+      prevClose: def.basePrice,
+      history: seedHistory(def.basePrice, def.volatility),
+      truth,
+      revealPct: Math.round(rand(lo, hi) * 10) / 10,
+      reversal: 0,
+      per: fin.per,
+      growth: fin.growth,
+      debt: fin.debt,
+      dividendYield: Math.round(rand(0, 3.2) * 10) / 10,
+      shares: randInt(2000000, 40000000),
+      mark: "",
+      supply: { foreign: 0, institution: 0, retail: 0 },
+      pump: 0,
+      role,
+      spoof: 0
+    };
+  });
+  const divCompany = companies[randInt(0, companies.length - 1)];
+  if (divCompany)
+    divCompany.dividendYield = Math.round(rand(4.2, 5.8) * 10) / 10;
+  const state = {
+    phase: "playing",
+    day: 1,
+    cash: START_CASH,
+    index: 2500,
+    indexHistory: [2500],
+    companies,
+    holdings: {},
+    orders: [],
+    clues: [],
+    trades: [],
+    assetHistory: [{ day: 0, asset: START_CASH }],
+    investigatePoints: 2,
+    dividendCompanyId: divCompany?.id ?? "gungdengi",
+    dividendPaid: false,
+    summary: null,
+    final: null,
+    nextId: 1,
+    rival: { cash: START_CASH, holdings: {}, disclosed: [], bluffCompanyId: null },
+    prediction: null,
+    sourceAccuracy: rollSourceAccuracy(),
+    pumpCount: 0,
+    twist: {
+      variant: Math.random() < 0.5 ? 1 : 2,
+      decoyId,
+      gemId,
+      revealed: false
+    }
+  };
+  for (const company of state.companies) {
+    company.supply = rollSupply(company, rand(-2, 2));
+  }
+  rollSpoof(state);
+  const day1Scripted = scriptedCluesForDay(state, 1);
+  state.clues.push(...day1Scripted, ...generateDailyClues(state, 1, Math.max(1, 3 - day1Scripted.length)));
+  rivalAct(state);
+  return state;
+}
+function normalizeState(state) {
+  state.rival ??= { cash: START_CASH, holdings: {}, disclosed: [], bluffCompanyId: null };
+  state.rival.disclosed ??= [];
+  state.rival.bluffCompanyId ??= null;
+  state.prediction ??= null;
+  state.sourceAccuracy ??= rollSourceAccuracy();
+  state.pumpCount ??= 0;
+  state.twist ??= { variant: 1, decoyId: "", gemId: "", revealed: false };
+  for (const company of state.companies) {
+    company.supply ??= { foreign: 0, institution: 0, retail: 0 };
+    company.pump ??= 0;
+    company.role ??= "";
+    company.spoof ??= 0;
+  }
+  for (const clue of state.clues) {
+    clue.source ??= pickSource(clue.type);
+    clue.verdict ??= null;
+    clue.foreshadow ??= false;
+  }
+  if (state.final) {
+    state.final.rival ??= { asset: rivalAsset(state), returnPct: 0 };
+    state.final.prediction ??= null;
+    state.final.twist ??= null;
+  }
+  return state;
+}
+var BUY_FEE_RATE = 0.00015;
+var SELL_FEE_RATE = 0.00165;
+function totalAsset(state, prices) {
+  let asset = state.cash;
+  for (const [id, h] of Object.entries(state.holdings)) {
+    const price = prices?.[id] ?? state.companies.find((c) => c.id === id)?.price ?? 0;
+    asset += h.qty * price;
+  }
+  return Math.round(asset);
+}
+function executeTrade(state, companyId, side, qty, price, kind) {
+  const company = state.companies.find((c) => c.id === companyId);
+  if (!company)
+    throw new Error("알 수 없는 종목입니다.");
+  const amount = qty * price;
+  if (side === "buy") {
+    const fee = Math.round(amount * BUY_FEE_RATE);
+    if (amount + fee > state.cash)
+      throw new Error("현금이 부족합니다. 수량을 줄여보세요.");
+    state.cash -= amount + fee;
+    const h = state.holdings[companyId] ?? { qty: 0, avgPrice: 0 };
+    h.avgPrice = Math.round((h.avgPrice * h.qty + amount) / (h.qty + qty));
+    h.qty += qty;
+    state.holdings[companyId] = h;
+    const trade = { id: state.nextId++, day: state.day, companyId, side, qty, price, fee, kind };
+    state.trades.push(trade);
+    return trade;
+  }
+  const h = state.holdings[companyId];
+  if (!h || h.qty < qty)
+    throw new Error("보유 수량이 부족합니다.");
+  const fee = Math.round(amount * SELL_FEE_RATE);
+  state.cash += amount - fee;
+  h.qty -= qty;
+  if (h.qty === 0)
+    delete state.holdings[companyId];
+  const trade = { id: state.nextId++, day: state.day, companyId, side, qty, price, fee, kind };
+  state.trades.push(trade);
+  return trade;
+}
+var MARKET_HEADLINES_UP = [
+  "탐정지수 상승 마감, 시장 분위기 훈훈",
+  "외국인 매수세 유입… 지수 오름세",
+  "실적 시즌 기대감에 시장 강세"
+];
+var MARKET_HEADLINES_DOWN = [
+  "탐정지수 하락 마감, 투자심리 위축",
+  "차익 실현 매물에 지수 밀려",
+  "실적 우려에 시장 약세"
+];
+var MARKET_HEADLINES_FLAT = [
+  "탐정지수 보합 마감, 눈치보기 장세",
+  "실적 발표 앞두고 관망세 짙어"
+];
+function advanceDay(state) {
+  if (state.phase !== "playing")
+    throw new Error("이미 종료된 사건입니다.");
+  const lines = [];
+  const movers = [];
+  const isEarningsDay = state.day >= TOTAL_DAYS;
+  const marketPct = isEarningsDay ? rand(-1.2, 1.2) : rand(-2.4, 2.4);
+  state.index = Math.round(state.index * (1 + marketPct / 100) * 100) / 100;
+  state.indexHistory.push(state.index);
+  for (const company of state.companies) {
+    const def = defOf(company.id);
+    const open = company.price;
+    let pct;
+    if (isEarningsDay) {
+      pct = company.revealPct + rand(-1.5, 1.5);
+    } else {
+      const todayClues = state.clues.filter((c) => c.day === state.day && c.companyId === company.id);
+      let clueImpact = 0;
+      let newReversal = 0;
+      for (const clue of todayClues) {
+        const impact = clue.sentiment * CLUE_IMPACT[clue.type] * rand(0.6, 1.3);
+        clueImpact += impact;
+        if (clue.fake)
+          newReversal -= impact * 0.75;
+      }
+      const driftBase = company.role === "decoy" && !state.twist.revealed ? 2.7 : company.role === "gem" && !state.twist.revealed ? -2 : company.role === "decoy" ? -2.2 : company.role === "gem" ? 2.4 : TRUTH_DRIFT[company.truth];
+      const drift = driftBase * rand(0.4, 1.3);
+      const noise = rand(-1, 1) * def.volatility;
+      let pumpImpact = 0;
+      if (company.pump !== 0) {
+        pumpImpact = company.pump * rand(3.5, 7);
+        newReversal -= pumpImpact * 0.85;
+      }
+      pct = marketPct * def.beta + drift + clueImpact + company.reversal + noise + pumpImpact;
+      if (state.day === 8 && state.twist.decoyId && !state.twist.revealed) {
+        if (company.role === "decoy")
+          pct -= rand(16, 24);
+        if (company.role === "gem")
+          pct += rand(18, 27);
+      }
+      pct = Math.max(-30, Math.min(30, pct));
+      company.reversal = newReversal;
+    }
+    const close = tickRound(Math.max(100, open * (1 + pct / 100)));
+    const realPct = (close - open) / open * 100;
+    const high = tickRound(Math.max(open, close) * (1 + rand(0, 0.014)));
+    const low = tickRound(Math.min(open, close) * (1 - rand(0, 0.014)));
+    company.history.push({
+      day: isEarningsDay ? TOTAL_DAYS + 1 : state.day,
+      open,
+      high: Math.max(high, open, close),
+      low: Math.min(low, open, close),
+      close,
+      volume: Math.round(randInt(60000, 700000) * (1 + Math.abs(realPct) / 6) * (company.pump !== 0 ? rand(2.4, 3.8) : 1))
+    });
+    company.prevClose = close;
+    company.price = close;
+    company.supply = rollSupply(company, realPct);
+    company.pump = 0;
+    movers.push({ companyId: company.id, pct: Math.round(realPct * 100) / 100 });
+    if (!isEarningsDay) {
+      const remaining = [];
+      for (const order of state.orders.filter((o) => o.companyId === company.id)) {
+        const fills = order.side === "buy" ? low <= order.limitPrice : high >= order.limitPrice;
+        if (!fills) {
+          remaining.push(order);
+          continue;
+        }
+        const fillPrice = order.side === "buy" ? Math.min(order.limitPrice, open) : Math.max(order.limitPrice, open);
+        try {
+          executeTrade(state, company.id, order.side, order.qty, fillPrice, "지정가");
+          lines.push(`지정가 체결: ${def.name} ${order.side === "buy" ? "매수" : "매도"} ${order.qty.toLocaleString()}주 @ ${fillPrice.toLocaleString()}원`);
+        } catch {
+          lines.push(`지정가 주문 취소: ${def.name} (잔고/보유 부족)`);
+        }
+      }
+      state.orders = [
+        ...state.orders.filter((o) => o.companyId !== company.id),
+        ...remaining
+      ];
+    }
+  }
+  if (isEarningsDay) {
+    state.orders = [];
+    finishGame(state, lines);
+    state.summary = {
+      day: state.day,
+      headline: "실적 발표일! 8개 회사의 진실이 공개됐다",
+      lines,
+      movers: movers.sort((a, b) => b.pct - a.pct)
+    };
+    return;
+  }
+  state.day += 1;
+  state.investigatePoints = 2;
+  if (state.day === 6 && !state.dividendPaid) {
+    state.dividendPaid = true;
+    const divCompany = state.companies.find((c) => c.id === state.dividendCompanyId);
+    const holding = state.holdings[state.dividendCompanyId];
+    if (divCompany && holding && holding.qty > 0) {
+      const perShare = Math.round(divCompany.price * 0.02);
+      const total = perShare * holding.qty;
+      state.cash += total;
+      state.trades.push({
+        id: state.nextId++,
+        day: state.day,
+        companyId: divCompany.id,
+        side: "dividend",
+        qty: holding.qty,
+        price: perShare,
+        fee: 0,
+        kind: "배당금"
+      });
+      lines.push(`배당금 입금: ${defOf(divCompany.id).name} 주당 ${perShare.toLocaleString()}원 × ${holding.qty.toLocaleString()}주 = ${total.toLocaleString()}원`);
+    }
+  }
+  const scripted = scriptedCluesForDay(state, state.day);
+  const newClues = [
+    ...scripted,
+    ...generateDailyClues(state, state.day, Math.max(1, 3 - scripted.length))
+  ];
+  let twistHeadline = null;
+  if (state.day === 9 && state.twist.decoyId && !state.twist.revealed) {
+    state.twist.revealed = true;
+    const reveal = TWIST_REVEAL[state.twist.variant];
+    twistHeadline = reveal.headline;
+    for (const spec of [reveal.decoy, reveal.gem]) {
+      const clue = scriptedClue(state, spec, state.day);
+      if (clue)
+        newClues.unshift(clue);
+    }
+    const decoyDef = defOf(state.twist.decoyId);
+    const gemDef = defOf(state.twist.gemId);
+    lines.unshift(`반전 공개: 모두가 주목하던 ${decoyDef.name}의 실체가 드러났고, 외면받던 ${gemDef.name}이(가) 진짜 주인공이었다. 초반 단서들을 다시 보면 복선이 보인다.`);
+  }
+  const pumpClue = maybePump(state, state.day);
+  if (pumpClue)
+    newClues.push(pumpClue);
+  rollSpoof(state);
+  rivalAct(state);
+  if (state.day === 5) {
+    const divDef = defOf(state.dividendCompanyId);
+    newClues.push({
+      id: state.nextId++,
+      day: state.day,
+      companyId: state.dividendCompanyId,
+      type: "공시",
+      sentiment: 1,
+      title: `[공시] ${divDef.name}, 배당 지급 결정`,
+      body: `${divDef.name}이(가) 내일 아침 주주들에게 주당 배당금을 지급한다고 공시했다. 오늘 장 마감까지 보유한 주주가 대상이다.`,
+      fake: false,
+      source: "전자공시시스템",
+      verdict: null,
+      foreshadow: false
+    });
+  }
+  state.clues.push(...newClues);
+  state.assetHistory.push({ day: state.day - 1, asset: totalAsset(state) });
+  const headlinePool = marketPct > 0.7 ? MARKET_HEADLINES_UP : marketPct < -0.7 ? MARKET_HEADLINES_DOWN : MARKET_HEADLINES_FLAT;
+  state.summary = {
+    day: state.day - 1,
+    headline: twistHeadline ?? headlinePool[randInt(0, headlinePool.length - 1)] ?? "",
+    lines,
+    movers: movers.sort((a, b) => b.pct - a.pct)
+  };
+}
+function finishGame(state, lines) {
+  state.phase = "finished";
+  let predictionResult = null;
+  if (state.prediction) {
+    const jackpot = state.companies.find((c) => c.truth === "jackpot");
+    const bomb = state.companies.find((c) => c.truth === "bomb");
+    const jackpotCorrect = state.prediction.jackpotId === jackpot?.id;
+    const bombCorrect = state.prediction.bombId === bomb?.id;
+    const perHit = 150000 + Math.max(0, TOTAL_DAYS - state.prediction.day) * 15000;
+    const bonus = perHit * ((jackpotCorrect ? 1 : 0) + (bombCorrect ? 1 : 0));
+    if (bonus > 0) {
+      state.cash += bonus;
+      state.trades.push({
+        id: state.nextId++,
+        day: TOTAL_DAYS,
+        companyId: state.prediction.jackpotId,
+        side: "dividend",
+        qty: 1,
+        price: bonus,
+        fee: 0,
+        kind: "추리 보너스"
+      });
+      lines.push(`최종 추리 적중 보너스 ${bonus.toLocaleString()}원이 입금됐다. 우삭이의 특별 수고비다.`);
+    }
+    predictionResult = {
+      jackpotId: state.prediction.jackpotId,
+      bombId: state.prediction.bombId,
+      day: state.prediction.day,
+      jackpotCorrect,
+      bombCorrect,
+      bonus
+    };
+  }
+  const asset = totalAsset(state);
+  const returnPct = Math.round((asset - START_CASH) / START_CASH * 1e4) / 100;
+  state.assetHistory.push({ day: TOTAL_DAYS + 1, asset });
+  let grade, gradeTitle, comment;
+  if (returnPct >= 40) {
+    grade = "S";
+    gradeTitle = "전설의 탐정";
+    comment = '우삭이가 입을 다물지 못했다. "탐정님… 저 이제 부자예요?" 사건 파일에 금박 도장이 찍혔다.';
+  } else if (returnPct >= 25) {
+    grade = "A";
+    gradeTitle = "명탐정";
+    comment = '우삭이가 활짝 웃었다. "단서를 이렇게 꿰맞추다니, 역시 명탐정이세요!"';
+  } else if (returnPct >= 12) {
+    grade = "B";
+    gradeTitle = "유능한 탐정";
+    comment = '우삭이가 고개를 끄덕였다. "소문에 몇 번 흔들렸지만, 결국 진실을 찾으셨네요."';
+  } else if (returnPct >= 3) {
+    grade = "C";
+    gradeTitle = "평범한 탐정";
+    comment = '우삭이가 말했다. "잃지 않은 게 어디예요. 다음 사건에선 더 과감하게 가봐요."';
+  } else if (returnPct >= -8) {
+    grade = "D";
+    gradeTitle = "초보 탐정";
+    comment = '우삭이가 한숨을 쉬었다. "가짜 소문에 너무 속으셨어요… 공시부터 확인하는 습관을 들여봐요."';
+  } else {
+    grade = "F";
+    gradeTitle = "소문에 낚인 탐정";
+    comment = '우삭이가 울상을 지었다. "탐정님, 제 돈…" 찌라시를 믿은 대가는 혹독했다.';
+  }
+  const reveals = state.companies.map((c) => {
+    const companyClues = state.clues.filter((cl) => cl.companyId === c.id);
+    return {
+      companyId: c.id,
+      truthLabel: TRUTH_LABEL[c.truth],
+      revealPct: c.revealPct,
+      finalPrice: c.price,
+      trueClues: companyClues.filter((cl) => !cl.fake).length,
+      fakeClues: companyClues.filter((cl) => cl.fake).length
+    };
+  });
+  const jackpot = state.companies.find((c) => c.truth === "jackpot");
+  const bomb = state.companies.find((c) => c.truth === "bomb");
+  if (jackpot)
+    lines.push(`대박의 주인공은 ${defOf(jackpot.id).name}! 실적 서프라이즈로 주가가 폭등했다.`);
+  if (bomb)
+    lines.push(`어닝 쇼크의 주인공은 ${defOf(bomb.id).name}. 보유자는 눈물을 흘렸다.`);
+  const rivalFinalAsset = rivalAsset(state);
+  const rivalReturnPct = Math.round((rivalFinalAsset - START_CASH) / START_CASH * 1e4) / 100;
+  lines.push(rivalReturnPct > returnPct ? `라이벌 큰손 '검은손'의 최종 수익률은 ${rivalReturnPct}% — 이번엔 그가 한 수 위였다.` : `라이벌 큰손 '검은손'의 최종 수익률은 ${rivalReturnPct}% — 탐정이 그를 이겼다!`);
+  state.final = {
+    asset,
+    returnPct,
+    grade,
+    gradeTitle,
+    comment,
+    reveals,
+    rival: { asset: rivalFinalAsset, returnPct: rivalReturnPct },
+    twist: state.twist.decoyId ? { variant: state.twist.variant, decoyId: state.twist.decoyId, gemId: state.twist.gemId } : null,
+    prediction: predictionResult
+  };
+}
+function submitPrediction(state, jackpotId, bombId) {
+  if (state.phase !== "playing")
+    throw new Error("이미 종료된 사건입니다.");
+  if (jackpotId === bombId)
+    throw new Error("대박 후보와 어닝 쇼크 후보는 서로 다른 회사여야 합니다.");
+  for (const id of [jackpotId, bombId]) {
+    if (!state.companies.some((c) => c.id === id))
+      throw new Error("알 수 없는 종목입니다.");
+  }
+  state.prediction = { jackpotId, bombId, day: state.day };
+  return state.prediction;
+}
+function investigate(state, companyId) {
+  if (state.phase !== "playing")
+    throw new Error("이미 종료된 사건입니다.");
+  if (state.investigatePoints <= 0)
+    throw new Error("오늘의 수사 횟수를 다 썼습니다. 내일 다시 수사할 수 있어요.");
+  const company = state.companies.find((c) => c.id === companyId);
+  if (!company)
+    throw new Error("알 수 없는 종목입니다.");
+  state.investigatePoints -= 1;
+  const clue = makeClue(state, company, "탐문수사", state.day);
+  state.clues.push(clue);
+  return clue;
+}
+function verifyClue(state, clueId) {
+  if (state.phase !== "playing")
+    throw new Error("이미 종료된 사건입니다.");
+  if (state.investigatePoints <= 0)
+    throw new Error("오늘의 수사 횟수를 다 썼습니다. 내일 다시 수사할 수 있어요.");
+  const clue = state.clues.find((c) => c.id === clueId);
+  if (!clue)
+    throw new Error("알 수 없는 단서입니다.");
+  if (clue.verdict !== null)
+    throw new Error("이미 검증한 단서입니다.");
+  if (clue.type === "탐문수사")
+    throw new Error("직접 확인한 단서는 검증할 필요가 없습니다.");
+  state.investigatePoints -= 1;
+  const company = state.companies.find((c) => c.id === clue.companyId);
+  const truthDir = !company ? 0 : company.revealPct >= 8 ? 1 : company.revealPct <= -8 ? -1 : 0;
+  clue.verdict = truthDir === 0 ? randInt(34, 66) : clue.fake ? randInt(7, 38) : randInt(62, 94);
+  return clue;
+}
+function publicView(state) {
+  return {
+    phase: state.phase,
+    day: state.day,
+    totalDays: TOTAL_DAYS,
+    startCash: START_CASH,
+    cash: state.cash,
+    index: state.index,
+    indexHistory: state.indexHistory,
+    companies: state.companies.map((c) => {
+      const def = defOf(c.id);
+      return {
+        id: c.id,
+        name: def.name,
+        code: def.code,
+        sector: def.sector,
+        desc: def.desc,
+        tag: def.tag,
+        color: def.color,
+        price: c.price,
+        prevClose: c.prevClose,
+        history: c.history,
+        per: c.per,
+        growth: c.growth,
+        debt: c.debt,
+        dividendYield: c.dividendYield,
+        marketCap: Math.round(c.price * c.shares / 1e8),
+        mark: c.mark,
+        spoof: c.spoof,
+        supply: c.supply,
+        volumeRatio: (() => {
+          const vols = c.history.map((h) => h.volume);
+          const last = vols[vols.length - 1] ?? 0;
+          const prior = vols.slice(-21, -1);
+          const avg = prior.length ? prior.reduce((s, v) => s + v, 0) / prior.length : last;
+          return avg > 0 ? Math.round(last / avg * 100) / 100 : 1;
+        })()
+      };
+    }),
+    holdings: Object.entries(state.holdings).map(([companyId, h]) => ({
+      companyId,
+      qty: h.qty,
+      avgPrice: h.avgPrice
+    })),
+    orders: state.orders,
+    clues: state.clues.map((c) => ({
+      id: c.id,
+      day: c.day,
+      companyId: c.companyId,
+      type: c.type,
+      sentiment: c.sentiment,
+      title: c.title,
+      body: c.body,
+      source: c.source,
+      verdict: c.verdict,
+      foreshadow: state.twist.revealed ? c.foreshadow : false
+    })),
+    twist: state.twist.revealed ? { variant: state.twist.variant, decoyId: state.twist.decoyId, gemId: state.twist.gemId } : null,
+    rival: {
+      assetEstimate: rivalAsset(state),
+      returnPctEstimate: Math.round((rivalAsset(state) - START_CASH) / START_CASH * 1e4) / 100,
+      disclosed: [...state.rival.disclosed].reverse()
+    },
+    prediction: state.prediction,
+    trades: [...state.trades].reverse(),
+    assetHistory: state.assetHistory,
+    investigatePoints: state.investigatePoints,
+    summary: state.summary,
+    final: state.final
+  };
+}
+
+/* ============================================================
+   화면 (UI)
+   ============================================================ */
+var S = null;            // 게임 상태 (엔진)
+var G = null;            // 공개 뷰
+var ticks = {};          // 장중 실시간 가격
+var tab = "market";      // market | clues | board | assets
+var selectedId = null;   // 종목 상세
+var sortMode = "pct";    // pct | price | name
+var clueFilter = "all";  // all | today | 회사 id
+var orderForm = { side: "buy", kind: "market", qty: 10, limit: "" };
+var predJackpot = "", predBomb = "";
+var best = null, recordCount = 0;
+var toastTimer = null, tickTimer = null, bookTimer = null;
+
+var fmt = function (n) { return Math.round(n).toLocaleString("ko-KR"); };
+var fmtSigned = function (n) { return (n > 0 ? "+" : "") + fmt(n); };
+var fmtPct = function (n) { return (n > 0 ? "+" : "") + n.toFixed(2) + "%"; };
+var colorOf = function (n) { return n > 0 ? "var(--up)" : n < 0 ? "var(--down)" : "var(--dim)"; };
+var arrowOf = function (n) { return n > 0 ? "▲" : n < 0 ? "▼" : "─"; };
+var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+
+var RELIABILITY = {
+  "공시": { label: "공식 공시", stars: 5, weight: 5 },
+  "내부고발": { label: "내부 고발", stars: 4, weight: 4 },
+  "탐문수사": { label: "탐문 수사", stars: 4, weight: 4 },
+  "뉴스": { label: "언론 보도", stars: 3, weight: 3 },
+  "애널리스트": { label: "애널리스트", stars: 3, weight: 3 },
+  "익명제보": { label: "익명 제보", stars: 2, weight: 2 },
+  "소문": { label: "시장 소문", stars: 1, weight: 1 }
+};
+function evidenceScore(clues) {
+  var score = 0;
+  clues.forEach(function (clue) {
+    var w = RELIABILITY[clue.type].weight;
+    var factor = clue.verdict === null ? 1 : (clue.verdict - 50) / 50;
+    score += clue.sentiment * w * factor;
+  });
+  return Math.round(score * 10) / 10;
+}
+function financialScore(c) {
+  var s = c.growth * 0.6 - c.debt * 0.12;
+  s += c.per === null ? -14 : Math.max(-10, 18 - c.per);
+  return Math.round(s);
+}
+var financialLabel = function (s) { return s >= 18 ? "재무 우수" : s >= 4 ? "재무 양호" : s >= -12 ? "재무 보통" : "재무 취약"; };
+function sentimentTemp(c, livePrice) {
+  var closes = c.history.slice(-3).map(function (h) { return h.close; }).concat([livePrice]);
+  var first = closes[0] || livePrice;
+  var move = first > 0 ? ((livePrice - first) / first) * 100 : 0;
+  var push = G.clues.filter(function (cl) { return cl.companyId === c.id && cl.day === G.day; })
+    .reduce(function (s, cl) { return s + cl.sentiment * 2.2; }, 0);
+  return Math.round((move + push) * 10) / 10;
+}
+var tempLabel = function (t) { return t >= 8 ? "과열" : t >= 3 ? "상승 심리" : t <= -8 ? "침체" : t <= -3 ? "하락 심리" : "중립"; };
+function hasConflict(clues) {
+  var pos = clues.filter(function (c) { return c.sentiment > 0 && RELIABILITY[c.type].weight >= 3; }).length;
+  var neg = clues.filter(function (c) { return c.sentiment < 0 && RELIABILITY[c.type].weight >= 3; }).length;
+  return pos > 0 && neg > 0;
+}
+var livePrice = function (c) { return ticks[c.id] != null ? ticks[c.id] : c.price; };
+var companyById = function (id) { return G ? G.companies.find(function (c) { return c.id === id; }) : null; };
+var holdingOf = function (id) { return G ? G.holdings.find(function (h) { return h.companyId === id; }) : null; };
+function liveAsset() {
+  if (!G) return 0;
+  var sum = G.cash;
+  G.holdings.forEach(function (h) { var c = companyById(h.companyId); if (c) sum += h.qty * livePrice(c); });
+  return Math.round(sum);
+}
+function tagHtml(c, size) {
+  size = size || 42;
+  return '<span class="tag" aria-hidden="true" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.32) + 'px;background:linear-gradient(150deg,' + c.color + ',' + c.color + ');box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 12px ' + c.color + '55">' + esc(c.tag) + '</span>';
+}
+function sparkline(values, up) {
+  var w = 64, h = 26, min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  var range = (max - min) || 1;
+  var pts = values.map(function (v, i) {
+    return (i / Math.max(1, values.length - 1) * w).toFixed(1) + "," + (h - 2 - (v - min) / range * (h - 4)).toFixed(1);
+  }).join(" ");
+  return '<svg width="' + w + '" height="' + h + '" aria-hidden="true" style="flex-shrink:0"><polyline points="' + pts + '" fill="none" stroke="' + (up ? "var(--up)" : "var(--down)") + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function toast(msg, isErr) {
+  var ov = document.getElementById("overlay");
+  var old = document.getElementById("toast"); if (old) old.remove();
+  var el = document.createElement("div");
+  el.id = "toast"; el.className = "toast rise-in" + (isErr ? " err" : ""); el.setAttribute("role", "status");
+  el.textContent = msg; ov.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.remove(); }, 3400);
+}
+function refresh() { G = publicView(S); }
+function resetTicks() {
+  ticks = {};
+  if (G) G.companies.forEach(function (c) { ticks[c.id] = c.price; });
+}
+function startTicking() {
+  stopTicking();
+  if (!S || S.phase !== "playing") return;
+  tickTimer = setInterval(function () {
+    if (!G || G.phase !== "playing") return;
+    G.companies.forEach(function (c) {
+      var cur = livePrice(c);
+      var revert = ((c.price - cur) / c.price) * 0.22;
+      var change = (Math.random() - 0.5) * 0.0068 + revert;
+      var value = tickRound(Math.min(c.price * 1.1, Math.max(c.price * 0.9, cur * (1 + change))));
+      ticks[c.id] = value;
+      if (value !== cur) flashRow(c.id, value > cur);
+    });
+    updateLiveDom();
+  }, 2400);
+}
+function stopTicking() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } if (bookTimer) { clearInterval(bookTimer); bookTimer = null; } }
+function flashRow(id, up) {
+  document.querySelectorAll('[data-row="' + id + '"]').forEach(function (el) {
+    el.classList.remove("flash-up", "flash-down"); void el.offsetWidth;
+    el.classList.add(up ? "flash-up" : "flash-down");
+  });
+}
+function updateLiveDom() {
+  if (!G) return;
+  G.companies.forEach(function (c) {
+    var lp = livePrice(c);
+    var diff = lp - c.prevClose, pct = c.prevClose ? diff / c.prevClose * 100 : 0;
+    document.querySelectorAll('[data-lp="' + c.id + '"]').forEach(function (el) { el.textContent = fmt(lp); });
+    document.querySelectorAll('[data-chg="' + c.id + '"]').forEach(function (el) {
+      el.textContent = arrowOf(diff) + " " + fmtSigned(diff) + " (" + fmtPct(pct) + ")";
+      el.style.color = colorOf(diff);
+    });
+    document.querySelectorAll('[data-chgpct="' + c.id + '"]').forEach(function (el) {
+      el.textContent = fmtPct(pct); el.style.color = colorOf(diff);
+    });
+    var h = holdingOf(c.id);
+    if (h) {
+      var evalAmt = h.qty * lp, pnl = (lp - h.avgPrice) * h.qty;
+      var pnlPct = h.avgPrice ? (lp - h.avgPrice) / h.avgPrice * 100 : 0;
+      var asset = liveAsset() || 1;
+      document.querySelectorAll('[data-hold-eval="' + c.id + '"]').forEach(function (el) { el.textContent = fmt(evalAmt) + "원"; });
+      document.querySelectorAll('[data-hold-pnl="' + c.id + '"]').forEach(function (el) {
+        el.textContent = fmtSigned(pnl) + "원 (" + fmtPct(pnlPct) + ")"; el.style.color = colorOf(pnl);
+      });
+      document.querySelectorAll('[data-hold-weight="' + c.id + '"]').forEach(function (el) {
+        el.textContent = "비중 " + (evalAmt / asset * 100).toFixed(1) + "%";
+      });
+    }
+  });
+  var asset = liveAsset();
+  var ret = (asset - START_CASH) / START_CASH * 100;
+  document.querySelectorAll("[data-asset]").forEach(function (el) { el.textContent = fmt(asset) + "원"; });
+  document.querySelectorAll("[data-asset-ret]").forEach(function (el) {
+    el.textContent = fmtSigned(asset - START_CASH) + "원 (" + fmtPct(ret) + ")"; el.style.color = colorOf(asset - START_CASH);
+  });
+  updateOrderEstimate();
+}
+
+/* ---------- 자동 저장 / 이어하기 ---------- */
+var SAVE_KEY = "mystery-stock-detective-save-v1";
+function saveGame() {
+  if (!S) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, S: S, best: best, recordCount: recordCount }));
+  } catch (e) { /* 저장 공간 부족/사생활 보호 모드: 게임은 계속 진행 */ }
+}
+function applySave(d) {
+  stopTicking();
+  S = normalizeState(d.S);
+  if (d.best) best = d.best;
+  if (typeof d.recordCount === "number") recordCount = d.recordCount;
+  refresh(); resetTicks();
+  tab = "market"; selectedId = null; clueFilter = "all"; sortMode = "pct";
+  predJackpot = ""; predBomb = "";
+  orderForm = { side: "buy", kind: "market", qty: 10, limit: "" };
+  render();
+  if (S.phase === "playing") startTicking();
+  window.scrollTo({ top: 0 });
+}
+function loadGame() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && d.S && d.S.companies) {
+        applySave(d);
+        toast("저장된 사건을 이어서 시작해요.");
+        return;
+      }
+    }
+  } catch (e) { /* 손상된 저장 데이터는 무시하고 처음부터 */ }
+  renderIntro();
+}
+function makeSaveCode() {
+  return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, S: S, best: best, recordCount: recordCount }))));
+}
+function showSaveCode() {
+  if (!S) { toast("저장할 사건이 없어요.", true); return; }
+  openModal('<h2 style="font-size:20px">저장 코드</h2>' +
+    '<p class="small dim" style="margin-top:10px">다른 기기나 브라우저에서 <b>저장 코드로 이어하기</b>를 눌러 이 코드를 붙여넣으면 지금 상태 그대로 이어서 할 수 있어요.</p>' +
+    '<textarea class="field" id="code-out" readonly style="margin-top:12px;width:100%;height:120px;font-size:12px">' + makeSaveCode() + '</textarea>' +
+    '<div style="display:flex;gap:10px;margin-top:16px">' +
+    '<button class="btn btn-ghost" style="flex:1" onclick="closeModal()">닫기</button>' +
+    '<button class="btn btn-dark" style="flex:1" onclick="copySaveCode()">코드 복사</button></div>');
+}
+function copySaveCode() {
+  var el = document.getElementById("code-out"); if (!el) return;
+  el.select();
+  var done = function () { toast("저장 코드를 복사했어요."); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(el.value).then(done, function () { document.execCommand("copy"); done(); });
+  } else { document.execCommand("copy"); done(); }
+}
+function showImportCode() {
+  openModal('<h2 style="font-size:20px">저장 코드로 이어하기</h2>' +
+    '<p class="small dim" style="margin-top:10px">다른 기기에서 복사한 저장 코드를 붙여넣어 주세요. 현재 진행 중인 사건은 덮어써져요.</p>' +
+    '<textarea class="field" id="code-in" placeholder="여기에 붙여넣기" style="margin-top:12px;width:100%;height:120px;font-size:12px"></textarea>' +
+    '<div style="display:flex;gap:10px;margin-top:16px">' +
+    '<button class="btn btn-ghost" style="flex:1" onclick="closeModal()">취소</button>' +
+    '<button class="btn btn-dark" style="flex:1" onclick="importSaveCode()">이어하기</button></div>');
+}
+function importSaveCode() {
+  var el = document.getElementById("code-in");
+  try {
+    var d = JSON.parse(decodeURIComponent(escape(atob(el.value.trim()))));
+    if (!d || !d.S || !d.S.companies) throw new Error("bad");
+    closeModal();
+    applySave(d);
+    saveGame();
+    toast("저장된 사건을 불러왔어요.");
+  } catch (e) { toast("저장 코드가 올바르지 않아요.", true); }
+}
+window.addEventListener("pagehide", saveGame);
+document.addEventListener("visibilitychange", function () { if (document.hidden) saveGame(); });
+
+/* ---------- 파일 받기 (공개 배포용) ---------- */
+function downloadFile() {
+  var clone = document.documentElement.cloneNode(true);
+  var app = clone.querySelector("#app"); if (app) app.innerHTML = "";
+  var ov = clone.querySelector("#overlay"); if (ov) ov.innerHTML = "";
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  toast("index.html 파일을 받았어요. Git이나 Render에 그대로 올리면 공개됩니다.");
+}
+
+/* ---------- 인트로 ---------- */
+function renderIntro() {
+  stopTicking();
+  var companies = COMPANIES.map(function (c) {
+    return '<div class="glass" style="display:flex;gap:10px;align-items:center;padding:12px 14px">' +
+      tagHtml(c, 38) +
+      '<div style="min-width:0"><p class="bold" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.name) + '</p>' +
+      '<p class="tiny faint">' + esc(c.sector) + '</p></div></div>';
+  }).join("");
+  document.getElementById("app").innerHTML =
+    '<div class="rise-in">' +
+    '<div class="glass-dark" style="padding:28px 24px">' +
+      '<p class="small bold" style="color:var(--highlight)">사건 파일 No. 1008 · 의뢰자 우삭이</p>' +
+      '<h1 style="font-size:34px;line-height:1.15;margin-top:8px">미스터리<br>주식 탐정</h1>' +
+      '<p style="margin-top:12px;color:rgba(255,255,255,.85);font-size:15px">우삭이가 맡긴 <b>1,000만 원</b>으로 10일간 8개 회사를 거래하세요. 공시·뉴스·소문·내부고발 단서가 매일 도착하지만, 소문은 가짜일 수 있습니다. 화려해 보이는 회사가 미끼일 수도, 외면받는 회사가 진짜 주인공일 수도 있어요.</p>' +
+      '<button class="btn" style="background:var(--highlight);color:#101114;width:100%;margin-top:20px;font-size:17px;padding:14px" onclick="startGame()">사건 시작하기</button>' +
+      '<button class="btn" style="background:rgba(255,255,255,.14);color:#fff;width:100%;margin-top:10px" onclick="showImportCode()">저장 코드로 이어하기</button>' +
+      (best ? '<p class="small" style="margin-top:12px;color:rgba(255,255,255,.8)">역대 최고 기록: ' + best.grade + '등급 · ' + fmtPct(best.returnPct) + ' (' + fmt(best.asset) + '원) · ' + recordCount + '건 해결</p>' : '') +
+    '</div>' +
+    '<div class="glass-strong" style="padding:20px;margin-top:14px">' +
+      '<h2 style="font-size:18px">수사 방법</h2>' +
+      '<div style="display:grid;gap:12px;margin-top:14px;font-size:14px">' +
+        '<p><b>1. 단서를 읽으세요.</b> <span class="dim">공시는 믿을 만하고 소문은 반반입니다. 출처마다 신뢰도가 달라요.</span></p>' +
+        '<p><b>2. 하루 2번 수사하세요.</b> <span class="dim">탐문 수사로 새 단서를 얻거나, 검증 수사로 단서의 진실 가능성을 확인합니다.</span></p>' +
+        '<p><b>3. 심리전을 읽으세요.</b> <span class="dim">기관·개인 수급, 허위 호가 벽, 작전 세력, 라이벌 큰손 \'검은손\'의 공개 매매가 함정일 수 있어요.</span></p>' +
+        '<p><b>4. 9일째 반전, 10일째 실적 발표.</b> <span class="dim">최종 추리를 일찍 맞힐수록 보너스가 큽니다. 최종 수익률로 S~F 탐정 등급이 정해져요.</span></p>' +
+      '</div>' +
+      '<details class="how" style="margin-top:10px"><summary>거래 규칙</summary>' +
+      '<p class="small dim" style="padding-bottom:6px">시장가·지정가 주문, 호가창, 캔들 차트, 매수 수수료 0.015%, 매도 수수료+거래세 0.165%, 하루 ±30% 상한가/하한가, 배당금이 실제 주식처럼 적용됩니다. 지정가 주문은 그날 고가·저가 범위 안에 들어오면 체결돼요.</p></details>' +
+    '</div>' +
+    '<h2 style="font-size:18px;margin:22px 2px 12px">수사 대상 8개 회사</h2>' +
+    '<div class="grid2">' + companies + '</div>' +
+    '<div class="glass" style="padding:18px 20px;margin-top:18px">' +
+      '<p class="bold">이 게임을 공개 배포하고 싶다면</p>' +
+      '<p class="small dim" style="margin-top:6px">아래 버튼으로 받는 <b>index.html 파일 하나</b>에 CSS와 JavaScript가 모두 들어 있어요. Git 저장소에 올리거나 Render Static Site에 그대로 올리면 바로 공개됩니다. 별도 JS 파일이나 서버는 필요 없어요.</p>' +
+      '<button class="btn btn-dark btn-block" style="margin-top:14px" onclick="downloadFile()">index.html 파일 받기</button>' +
+    '</div>' +
+    '</div>';
+}
+function startGame() {
+  S = newGame(); refresh(); resetTicks();
+  tab = "market"; selectedId = null; clueFilter = "all"; sortMode = "pct";
+  predJackpot = ""; predBomb = "";
+  orderForm = { side: "buy", kind: "market", qty: 10, limit: "" };
+  render(); startTicking();
+  window.scrollTo({ top: 0 });
+  toast("1일째 아침, 첫 단서가 도착했어요. 의뢰자 우삭이가 지켜보고 있습니다.");
+}
+
+/* ---------- 공통 헤더 / 보유 주식 ---------- */
+function headerHtml() {
+  var asset = liveAsset(), ret = asset - START_CASH;
+  var idxDiff = G.indexHistory.length > 1 ? G.index - G.indexHistory[G.indexHistory.length - 2] : 0;
+  var idxPct = G.indexHistory.length > 1 ? idxDiff / G.indexHistory[G.indexHistory.length - 2] * 100 : 0;
+  var dayLabel = G.phase === "finished" ? "사건 종결" : G.day + "일째 / " + TOTAL_DAYS + "일";
+  var advanceLabel = G.day >= TOTAL_DAYS ? "실적 발표 보기" : "장 마감 · " + (G.day + 1) + "일째로";
+  return '<div class="glass-strong" style="padding:20px">' +
+    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">' +
+      '<div><p class="tiny bold faint">사건 파일 · 의뢰자 우삭이</p>' +
+      '<h1 style="font-size:24px;margin-top:2px">' + dayLabel + '</h1>' +
+      '<p class="small dim" style="margin-top:4px">탐정지수 <span class="num bold" style="color:var(--text)">' + G.index.toLocaleString("ko-KR", { minimumFractionDigits: 2 }) + '</span> ' +
+      '<span class="num bold" style="color:' + colorOf(idxDiff) + '">' + fmtPct(idxPct) + '</span>' +
+      ' · <span style="color:var(--up)">●</span> 장중</p></div>' +
+      '<div style="text-align:right"><p class="tiny bold faint">오늘 남은 수사</p>' +
+      '<p style="font-size:22px" class="xbold num">' + G.investigatePoints + '<span class="small dim"> / 2회</span></p></div>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">' +
+      '<div><p class="tiny bold faint">총자산 (실시간 평가)</p>' +
+      '<p class="xbold num" style="font-size:28px;line-height:1.2" data-asset>' + fmt(asset) + '원</p>' +
+      '<p class="small bold num" data-asset-ret style="color:' + colorOf(ret) + '">' + fmtSigned(ret) + '원 (' + fmtPct(ret / START_CASH * 100) + ')</p></div>' +
+      '<div style="text-align:right"><p class="tiny bold faint">현금</p>' +
+      '<p class="xbold num" style="font-size:19px">' + fmt(G.cash) + '원</p>' +
+      '<p class="tiny faint">시작 자금 ' + fmt(START_CASH) + '원</p></div>' +
+    '</div>' +
+    (G.phase === "playing"
+      ? '<button class="btn btn-dark btn-block" style="margin-top:16px" onclick="confirmAdvance()">' + advanceLabel + '</button>'
+      : '') +
+  '</div>';
+}
+function holdingsHtml() {
+  var asset = liveAsset() || 1;
+  var body;
+  if (!G.holdings.length) {
+    body = '<p class="small dim" style="padding:14px 16px">아직 보유한 주식이 없어요. 현금 <b class="num" style="color:var(--text)">' + fmt(G.cash) + '원</b>을 들고 단서를 먼저 읽어보세요.</p>';
+  } else {
+    body = G.holdings.map(function (h) {
+      var c = companyById(h.companyId); if (!c) return "";
+      var lp = livePrice(c), evalAmt = h.qty * lp, pnl = (lp - h.avgPrice) * h.qty;
+      var pnlPct = h.avgPrice ? (lp - h.avgPrice) / h.avgPrice * 100 : 0;
+      return '<button class="hold-row" data-row="' + c.id + '" onclick="openCompany(\'' + c.id + '\')">' +
+        tagHtml(c, 38) +
+        '<span style="flex:1;min-width:0"><span class="bold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px">' + esc(c.name) + '</span>' +
+        '<span class="tiny dim num">' + fmt(h.qty) + '주 · 평단 ' + fmt(h.avgPrice) + '원 · 현재가 <span data-lp="' + c.id + '">' + fmt(lp) + '</span>원 · <span data-hold-weight="' + c.id + '">비중 ' + (evalAmt / asset * 100).toFixed(1) + '%</span></span></span>' +
+        '<span style="text-align:right;flex-shrink:0"><span class="xbold num" style="display:block" data-hold-eval="' + c.id + '">' + fmt(evalAmt) + '원</span>' +
+        '<span class="tiny bold num" data-hold-pnl="' + c.id + '" style="color:' + colorOf(pnl) + '">' + fmtSigned(pnl) + '원 (' + fmtPct(pnlPct) + ')</span></span>' +
+      '</button>';
+    }).join("");
+  }
+  return '<section class="glass-strong" style="margin-top:14px;overflow:hidden" aria-label="내 보유 주식">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 4px">' +
+    '<h2 style="font-size:17px">내 보유 주식</h2>' +
+    '<span class="chip">' + (G.holdings.length ? G.holdings.length + '개 종목 보유 중' : '보유 없음') + '</span></div>' +
+    body + '</section>';
+}
+function tabbarHtml() {
+  var icons = {
+    market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>',
+    clues: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+    board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>',
+    assets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>'
+  };
+  var labels = { market: "시세", clues: "단서", board: "추리 보드", assets: "내 자산" };
+  var newClues = G.clues.filter(function (c) { return c.day === G.day; }).length;
+  return '<nav class="tabbar" aria-label="게임 메뉴">' + ["market", "clues", "board", "assets"].map(function (t) {
+    var badge = t === "assets" && G.holdings.length ? '<span class="tab-badge">' + G.holdings.length + '</span>'
+      : t === "clues" && newClues ? '<span class="tab-badge">' + newClues + '</span>' : "";
+    return '<button aria-pressed="' + (tab === t && !selectedId) + '" onclick="goTab(\'' + t + '\')">' + icons[t] + labels[t] + badge + '</button>';
+  }).join("") + '</nav>';
+}
+function goTab(t) { tab = t; selectedId = null; render(); window.scrollTo({ top: 0 }); }
+function openCompany(id) {
+  selectedId = id;
+  var c = companyById(id);
+  orderForm = { side: "buy", kind: "market", qty: 10, limit: c ? String(livePrice(c)) : "" };
+  render(); window.scrollTo({ top: 0 });
+}
+
+/* ---------- 시세 ---------- */
+function marketHtml() {
+  var companies = G.companies.slice();
+  companies.sort(function (a, b) {
+    if (sortMode === "price") return livePrice(b) - livePrice(a);
+    if (sortMode === "name") return a.name.localeCompare(b.name, "ko");
+    var pa = (livePrice(a) - a.prevClose) / a.prevClose, pb = (livePrice(b) - b.prevClose) / b.prevClose;
+    return pb - pa;
+  });
+  var rows = companies.map(function (c) {
+    var lp = livePrice(c), diff = lp - c.prevClose, pct = c.prevClose ? diff / c.prevClose * 100 : 0;
+    var h = holdingOf(c.id);
+    var closes = c.history.slice(-14).map(function (x) { return x.close; }).concat([lp]);
+    var badges = "";
+    if (h) badges += ' <span class="chip chip-gold">보유 ' + fmt(h.qty) + '주 · ' + fmt(h.qty * lp) + '원</span>';
+    if (c.mark) badges += ' <span class="chip chip-dark">' + c.mark + '</span>';
+    if (c.volumeRatio >= 1.8) badges += ' <span class="chip chip-up">거래량 ' + c.volumeRatio.toFixed(1) + '배 급증</span>';
+    return '<button class="glass co-row" data-row="' + c.id + '" onclick="openCompany(\'' + c.id + '\')">' +
+      tagHtml(c, 44) +
+      '<span style="flex:1;min-width:0"><span class="bold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px">' + esc(c.name) + '</span>' +
+      '<span class="tiny faint">' + c.code + ' · ' + esc(c.sector) + '</span>' +
+      (badges ? '<span style="display:block;margin-top:5px">' + badges + '</span>' : '') + '</span>' +
+      sparkline(closes, diff >= 0) +
+      '<span style="text-align:right;flex-shrink:0;min-width:92px"><span class="xbold num" style="display:block;font-size:16px"><span data-lp="' + c.id + '">' + fmt(lp) + '</span>원</span>' +
+      '<span class="tiny bold num" data-chg="' + c.id + '" style="color:' + colorOf(diff) + '">' + arrowOf(diff) + ' ' + fmtSigned(diff) + ' (' + fmtPct(pct) + ')</span></span>' +
+    '</button>';
+  }).join("");
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px;flex-wrap:wrap">' +
+    '<h2 style="font-size:19px">시세판</h2>' +
+    '<div class="segmented" role="group" aria-label="정렬" style="min-width:230px">' +
+      [["pct", "등락률순"], ["price", "가격순"], ["name", "이름순"]].map(function (o) {
+        return '<button aria-pressed="' + (sortMode === o[0]) + '" onclick="setSort(\'' + o[0] + '\')">' + o[1] + '</button>';
+      }).join("") + '</div></div>' +
+    '<div class="grid2">' + rows + '</div>' +
+    '<p class="tiny faint" style="margin-top:14px">가격은 장중에 실시간으로 움직입니다. 종목을 누르면 차트·호가창·재무 지표와 주문 화면이 열려요.</p>';
+}
+function setSort(m) { sortMode = m; render(); }
+
+/* ---------- 종목 상세 ---------- */
+function candleChart(c) {
+  var lp = livePrice(c);
+  var candles = c.history.slice(-24).concat([{ open: c.price, high: Math.max(c.price, lp), low: Math.min(c.price, lp), close: lp, volume: 0 }]);
+  var W = 720, H = 300, padR = 64, chartH = 216, volTop = 232, volH = 52;
+  var highs = candles.map(function (x) { return x.high; }), lows = candles.map(function (x) { return x.low; });
+  var max = Math.max.apply(null, highs), min = Math.min.apply(null, lows);
+  var range = (max - min) || 1; max += range * 0.06; min -= range * 0.06; range = max - min;
+  var step = (W - padR) / candles.length, bw = Math.max(4, step * 0.58);
+  var y = function (p) { return 8 + (max - p) / range * chartH; };
+  var maxVol = Math.max.apply(null, candles.map(function (x) { return x.volume; }).concat([1]));
+  var ma = function (n) {
+    var pts = [];
+    candles.forEach(function (x, i) {
+      if (i < n - 1) return;
+      var s = 0; for (var j = 0; j < n; j++) s += candles[i - j].close;
+      pts.push(((i + 0.5) * step).toFixed(1) + "," + y(s / n).toFixed(1));
+    });
+    return pts.join(" ");
+  };
+  var grid = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
+    var p = min + range * f, yy = y(p);
+    return '<line x1="0" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(16,17,20,.07)"/>' +
+      '<text x="' + (W - padR + 8) + '" y="' + (yy + 4) + '" font-size="12" fill="#7c838d">' + fmt(p) + '</text>';
+  }).join("");
+  var bars = candles.map(function (x, i) {
+    var up = x.close >= x.open, col = up ? "#e03131" : "#1668dc", cx = (i + 0.5) * step;
+    var top = y(Math.max(x.open, x.close)), bot = y(Math.min(x.open, x.close));
+    var vh = x.volume / maxVol * volH;
+    return '<line x1="' + cx + '" x2="' + cx + '" y1="' + y(x.high) + '" y2="' + y(x.low) + '" stroke="' + col + '" stroke-width="1.4"/>' +
+      '<rect x="' + (cx - bw / 2) + '" y="' + top + '" width="' + bw + '" height="' + Math.max(2, bot - top) + '" rx="1.5" fill="' + col + '"/>' +
+      (x.volume ? '<rect x="' + (cx - bw / 2) + '" y="' + (volTop + volH - vh) + '" width="' + bw + '" height="' + vh + '" rx="1.5" fill="' + col + '" opacity=".35"/>' : '');
+  }).join("");
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="' + esc(c.name) + ' 일봉 차트, 현재가 ' + fmt(lp) + '원">' +
+    grid + bars +
+    '<polyline points="' + ma(5) + '" fill="none" stroke="#f08c00" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<polyline points="' + ma(20) + '" fill="none" stroke="#7048e8" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '</svg>' +
+    '<p class="tiny faint"><span style="color:#f08c00">━</span> 5일 이동평균 · <span style="color:#7048e8">━</span> 20일 이동평균 · 아래 막대는 거래량</p>';
+}
+function orderBookHtml(c) {
+  var lp = livePrice(c), t = tickSize(lp);
+  var scale = Math.max(400, Math.round(c.marketCap * 6));
+  var mk = function (lv, side) {
+    var price = side === "ask" ? lp + t * lv : Math.max(t, lp - t * lv);
+    var qty = Math.round(scale * (0.25 + Math.random() * 1.1) * (6 - lv) / 3);
+    var wall = (c.spoof === 1 && side === "bid" && lv === 3) || (c.spoof === -1 && side === "ask" && lv === 3);
+    if (wall) qty = Math.round(scale * 14);
+    return { price: price, qty: qty, wall: wall };
+  };
+  var asks = [5, 4, 3, 2, 1].map(function (lv) { return mk(lv, "ask"); });
+  var bids = [1, 2, 3, 4, 5].map(function (lv) { return mk(lv, "bid"); });
+  var maxQty = Math.max.apply(null, asks.concat(bids).map(function (x) { return x.qty; }));
+  var row = function (x, side) {
+    var col = side === "ask" ? "var(--down)" : "var(--up)";
+    var barCol = side === "ask" ? "rgba(22,104,220,.14)" : "rgba(224,49,49,.14)";
+    var pctW = Math.round(x.qty / maxQty * 100);
+    var qtyCell = '<span class="num" style="position:relative;text-align:' + (side === "ask" ? "right" : "left") + '">' +
+      '<span style="position:absolute;top:-2px;bottom:-2px;' + (side === "ask" ? "right:0" : "left:0") + ';width:' + pctW + '%;background:' + barCol + ';border-radius:5px"></span>' +
+      '<span style="position:relative">' + fmt(x.qty) + (x.wall ? ' <b style="color:' + col + '">' + (side === "bid" ? "매수벽" : "매도벽") + '</b>' : '') + '</span></span>';
+    var priceCell = '<span class="num bold" style="text-align:center;color:' + col + '">' + fmt(x.price) + '</span>';
+    return '<div class="book-row">' + (side === "ask" ? qtyCell + priceCell + '<span></span>' : '<span></span>' + priceCell + qtyCell) + '</div>';
+  };
+  return '<div id="book">' +
+    '<div class="book-row tiny faint bold"><span style="text-align:right">매도 잔량</span><span style="text-align:center">호가</span><span>매수 잔량</span></div>' +
+    asks.map(function (x) { return row(x, "ask"); }).join("") +
+    '<div class="book-row" style="background:rgba(118,128,142,.1);font-weight:800"><span></span><span class="num" style="text-align:center">현재가 <span data-lp="' + c.id + '">' + fmt(lp) + '</span>원</span><span></span></div>' +
+    bids.map(function (x) { return row(x, "bid"); }).join("") +
+    (c.spoof !== 0 ? '<p class="tiny dim" style="margin-top:8px">한쪽에 유난히 큰 ' + (c.spoof === 1 ? "매수벽" : "매도벽") + '이 보입니다. 진짜 수요일까요, 허수일까요?</p>' : '') +
+    '</div>';
+}
+function supplyHtml(c) {
+  var rows = [["기관", c.supply.institution], ["외국인", c.supply.foreign], ["개인", c.supply.retail]];
+  var max = Math.max.apply(null, rows.map(function (r) { return Math.abs(r[1]); }).concat([1]));
+  return rows.map(function (r) {
+    var v = r[1], w = Math.round(Math.abs(v) / max * 100);
+    return '<div class="supply-row"><span class="bold">' + r[0] + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="display:block;width:' + w + '%;background:' + (v >= 0 ? "var(--up)" : "var(--down)") + '"></span></span>' +
+      '<span class="num bold" style="text-align:right;color:' + colorOf(v) + '">' + fmtSigned(v) + '주</span></div>';
+  }).join("") + '<p class="tiny faint" style="margin-top:6px">어제 순매수 기준. 기관은 대체로 숙제를 해오고, 개인은 소문을 쫓는 경향이 있어요.</p>';
+}
+function detailHtml(c) {
+  var lp = livePrice(c), diff = lp - c.prevClose, pct = c.prevClose ? diff / c.prevClose * 100 : 0;
+  var h = holdingOf(c.id);
+  var temp = sentimentTemp(c, lp);
+  var clues = G.clues.filter(function (cl) { return cl.companyId === c.id; }).slice().reverse();
+  var finScore = financialScore(c);
+  var recentHigh = Math.max.apply(null, c.history.map(function (x) { return x.high; }).concat([lp]));
+  var recentLow = Math.min.apply(null, c.history.map(function (x) { return x.low; }).concat([lp]));
+  var pending = G.orders.filter(function (o) { return o.companyId === c.id; });
+  var html = '<button class="btn btn-ghost" style="margin:18px 0 12px" onclick="goTab(tab)">← 목록으로</button>';
+  html += '<div class="glass-strong" style="padding:20px" data-row="' + c.id + '">' +
+    '<div style="display:flex;gap:14px;align-items:flex-start">' + tagHtml(c, 54) +
+    '<div style="flex:1;min-width:0"><h2 style="font-size:22px;line-height:1.25">' + esc(c.name) + '</h2>' +
+    '<p class="small faint">' + c.code + ' · ' + esc(c.sector) + '</p>' +
+    '<p class="small dim" style="margin-top:6px">' + esc(c.desc) + '</p></div></div>' +
+    '<div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:16px">' +
+      '<p class="xbold num" style="font-size:32px;line-height:1"><span data-lp="' + c.id + '">' + fmt(lp) + '</span><span style="font-size:18px">원</span></p>' +
+      '<p class="bold num" data-chg="' + c.id + '" style="color:' + colorOf(diff) + '">' + arrowOf(diff) + ' ' + fmtSigned(diff) + ' (' + fmtPct(pct) + ')</p>' +
+      '<span class="chip">투자심리 ' + tempLabel(temp) + ' ' + (temp > 0 ? "+" : "") + temp + '°</span>' +
+      (c.volumeRatio >= 1.8 ? '<span class="chip chip-up">거래량 ' + c.volumeRatio.toFixed(1) + '배 급증</span>' : '') +
+    '</div>' +
+    (h ? '<div class="glass-tint" style="padding:12px 14px;margin-top:14px"><p class="small"><b>내 보유: ' + fmt(h.qty) + '주</b> · 평단 ' + fmt(h.avgPrice) + '원 · 평가액 <b class="num" data-hold-eval="' + c.id + '">' + fmt(h.qty * lp) + '원</b> · <b class="num" data-hold-pnl="' + c.id + '" style="color:' + colorOf((lp - h.avgPrice) * h.qty) + '">' + fmtSigned((lp - h.avgPrice) * h.qty) + '원 (' + fmtPct(h.avgPrice ? (lp - h.avgPrice) / h.avgPrice * 100 : 0) + ')</b></p></div>' : '') +
+    '<div style="margin-top:16px">' + candleChart(c) + '</div>' +
+  '</div>';
+  html += '<div class="stat-grid" style="margin-top:12px">' +
+    [["PER", c.per === null ? "적자 (N/A)" : c.per + "배"], ["매출 성장률", fmtPct(c.growth)], ["부채비율", c.debt + "%"], ["배당수익률", c.dividendYield.toFixed(1) + "%"],
+     ["시가총액", fmt(c.marketCap) + "억 원"], ["재무 평가", financialLabel(finScore)], ["최근 고가", fmt(recentHigh) + "원"], ["최근 저가", fmt(recentLow) + "원"]]
+    .map(function (s) { return '<div class="glass stat"><p class="k">' + s[0] + '</p><p class="v num">' + s[1] + '</p></div>'; }).join("") + '</div>';
+  html += '<div class="grid2" style="margin-top:12px">' +
+    '<div class="glass" style="padding:18px"><h3 style="font-size:16px;margin-bottom:10px">호가창</h3>' + orderBookHtml(c) + '</div>' +
+    '<div class="glass" style="padding:18px"><h3 style="font-size:16px;margin-bottom:10px">투자자 수급 (어제)</h3>' + supplyHtml(c) +
+    '<div class="divider"></div><h3 style="font-size:16px;margin-bottom:8px">탐정 메모</h3>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' + ["유력", "의심", "제외"].map(function (m) {
+      return '<button class="mark-btn" aria-pressed="' + (c.mark === m) + '" onclick="setMark(\'' + c.id + '\',\'' + m + '\')">' + m + '</button>';
+    }).join("") + '</div>' +
+    '<button class="btn btn-ghost btn-block" style="margin-top:14px" ' + (G.investigatePoints <= 0 || G.phase !== "playing" ? "disabled" : "") + ' onclick="doInvestigate(\'' + c.id + '\')">탐문 수사하기 (남은 ' + G.investigatePoints + '회)</button>' +
+    '</div></div>';
+  if (G.phase === "playing") html += orderPanelHtml(c);
+  if (pending.length) {
+    html += '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">미체결 지정가 주문</h3>' +
+      pending.map(function (o) {
+        return '<div class="kv"><span>' + (o.side === "buy" ? '<b class="up">매수</b>' : '<b class="down">매도</b>') + ' ' + fmt(o.qty) + '주 @ ' + fmt(o.limitPrice) + '원 <span class="faint tiny">(' + o.day + '일째 접수)</span></span>' +
+          '<button class="quick-btn" onclick="cancelOrder(' + o.id + ')">취소</button></div>';
+      }).join("") + '</div>';
+  }
+  html += '<h3 style="font-size:17px;margin:22px 2px 12px">이 회사의 단서 ' + clues.length + '건</h3>' +
+    (clues.length ? '<div style="display:grid;gap:12px">' + clues.map(clueCardHtml).join("") + '</div>'
+      : '<p class="small dim">아직 이 회사에 대한 단서가 없습니다. 탐문 수사로 직접 확인해보세요.</p>');
+  return html;
+}
+function orderPanelHtml(c) {
+  var h = holdingOf(c.id);
+  var f = orderForm;
+  return '<div class="glass-strong" style="padding:20px;margin-top:12px" id="order-panel">' +
+    '<h3 style="font-size:17px;margin-bottom:14px">주문</h3>' +
+    '<div class="segmented" role="group" aria-label="매수 매도">' +
+      '<button class="seg-buy" aria-pressed="' + (f.side === "buy") + '" onclick="setOrderSide(\'buy\')">매수</button>' +
+      '<button class="seg-sell" aria-pressed="' + (f.side === "sell") + '" onclick="setOrderSide(\'sell\')">매도</button></div>' +
+    '<div class="segmented" role="group" aria-label="주문 방식" style="margin-top:10px">' +
+      '<button aria-pressed="' + (f.kind === "market") + '" onclick="setOrderKind(\'market\')">시장가</button>' +
+      '<button aria-pressed="' + (f.kind === "limit") + '" onclick="setOrderKind(\'limit\')">지정가</button></div>' +
+    (f.kind === "limit"
+      ? '<label class="small bold" style="display:block;margin-top:16px">지정 가격 (원)<input class="field num" id="limit-input" aria-label="지정 가격" inputmode="numeric" style="margin-top:6px" value="' + esc(f.limit) + '" oninput="orderForm.limit=this.value;updateOrderEstimate()"></label>' +
+        '<p class="tiny faint" style="margin-top:6px">오늘 고가·저가 범위 안에 들어오면 장 마감 때 체결됩니다.</p>'
+      : '') +
+    '<label class="small bold" style="display:block;margin-top:16px">수량 (주)<input class="field num" id="qty-input" aria-label="수량" inputmode="numeric" style="margin-top:6px" value="' + f.qty + '" oninput="orderForm.qty=parseInt(this.value.replace(/[^0-9]/g,\'\'),10)||0;updateOrderEstimate()"></label>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      [10, 25, 50, 100].map(function (p) {
+        return '<button class="quick-btn" onclick="quickQty(' + p + ')">' + (p === 100 ? "최대" : p + "%") + '</button>';
+      }).join("") +
+      '<span class="tiny faint" style="align-self:center">' + (f.side === "buy" ? "현금 " + fmt(G.cash) + "원" : "보유 " + fmt(h ? h.qty : 0) + "주") + ' 기준</span></div>' +
+    '<p class="small" style="margin-top:16px" id="order-est"></p>' +
+    '<button class="btn btn-block ' + (f.side === "buy" ? "btn-buy" : "btn-sell") + '" style="margin-top:12px;font-size:16px;padding:14px" onclick="submitOrder()">' +
+      (f.side === "buy" ? "매수" : "매도") + ' 주문하기</button>' +
+    '<p class="tiny faint" style="margin-top:10px">매수 수수료 0.015% · 매도 수수료+거래세 0.165%가 적용됩니다.</p>' +
+  '</div>';
+}
+function orderUnitPrice(c) {
+  if (orderForm.kind === "market") return livePrice(c);
+  var v = parseInt(String(orderForm.limit).replace(/[^0-9]/g, ""), 10);
+  return tickRound(v > 0 ? v : livePrice(c));
+}
+function updateOrderEstimate() {
+  var el = document.getElementById("order-est");
+  if (!el || !selectedId || !G) return;
+  var c = companyById(selectedId); if (!c) return;
+  var qty = orderForm.qty || 0, unit = orderUnitPrice(c), amount = qty * unit;
+  var fee = Math.round(amount * (orderForm.side === "buy" ? BUY_FEE_RATE : SELL_FEE_RATE));
+  el.innerHTML = '예상 ' + (orderForm.kind === "market" ? "체결가" : "지정가") + ' <b class="num">' + fmt(unit) + '원</b> × <b class="num">' + fmt(qty) + '주</b> = <b class="num">' + fmt(amount) + '원</b>' +
+    ' <span class="faint">(수수료·세금 약 ' + fmt(fee) + '원' + (orderForm.side === "buy" ? ", 총 " + fmt(amount + fee) + "원 필요" : ", 실수령 약 " + fmt(amount - fee) + "원") + ')</span>';
+}
+function setOrderSide(s) { orderForm.side = s; render(); }
+function setOrderKind(k) {
+  orderForm.kind = k;
+  var c = companyById(selectedId);
+  if (k === "limit" && c) orderForm.limit = String(livePrice(c));
+  render();
+}
+function quickQty(pct) {
+  var c = companyById(selectedId); if (!c) return;
+  var unit = orderUnitPrice(c);
+  if (orderForm.side === "buy") orderForm.qty = Math.max(0, Math.floor(G.cash * pct / 100 / (unit * (1 + BUY_FEE_RATE))));
+  else { var h = holdingOf(c.id); orderForm.qty = Math.floor((h ? h.qty : 0) * pct / 100); }
+  var input = document.getElementById("qty-input"); if (input) input.value = orderForm.qty;
+  updateOrderEstimate();
+}
+function submitOrder() {
+  var c = companyById(selectedId); if (!c) return;
+  var qty = orderForm.qty || 0;
+  try {
+    if (qty < 1) throw new Error("수량을 1주 이상 입력하세요.");
+    if (orderForm.kind === "market") {
+      var price = tickRound(livePrice(c));
+      var trade = executeTrade(S, c.id, orderForm.side, qty, price, "시장가");
+      refresh();
+      toast(c.name + " " + (orderForm.side === "buy" ? "매수" : "매도") + " 체결: " + fmt(trade.qty) + "주 @ " + fmt(trade.price) + "원");
+    } else {
+      var limitPrice = orderUnitPrice(c);
+      if (orderForm.side === "buy" && limitPrice * qty > S.cash) throw new Error("현금이 부족합니다. 수량이나 가격을 줄여보세요.");
+      if (orderForm.side === "sell") {
+        var held = S.holdings[c.id] ? S.holdings[c.id].qty : 0;
+        var already = S.orders.filter(function (o) { return o.companyId === c.id && o.side === "sell"; })
+          .reduce(function (s, o) { return s + o.qty; }, 0);
+        if (qty + already > held) throw new Error("보유 수량보다 많이 매도 주문할 수 없습니다.");
+      }
+      S.orders.push({ id: S.nextId++, companyId: c.id, side: orderForm.side, qty: qty, limitPrice: limitPrice, day: S.day });
+      refresh();
+      toast("지정가 주문 접수: " + c.name + " " + (orderForm.side === "buy" ? "매수" : "매도") + " " + fmt(qty) + "주 @ " + fmt(limitPrice) + "원");
+    }
+    render();
+  } catch (e) { toast(e.message, true); }
+}
+function cancelOrder(id) {
+  S.orders = S.orders.filter(function (o) { return o.id !== id; });
+  refresh(); render(); toast("지정가 주문을 취소했어요.");
+}
+function setMark(id, mark) {
+  var company = S.companies.find(function (c) { return c.id === id; });
+  if (!company) return;
+  company.mark = company.mark === mark ? "" : mark;
+  refresh(); render();
+}
+function doInvestigate(id) {
+  try {
+    var clue = investigate(S, id);
+    refresh(); render();
+    toast("탐문 수사 결과: " + clue.title);
+  } catch (e) { toast(e.message, true); }
+}
+function doVerify(clueId) {
+  try {
+    var clue = verifyClue(S, clueId);
+    refresh(); render();
+    toast("검증 결과: 진실일 가능성 " + clue.verdict + "%");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- 단서 ---------- */
+function sourceRecord(source) {
+  var verified = G.clues.filter(function (c) { return c.source === source && c.verdict !== null; });
+  if (!verified.length) return null;
+  var avg = Math.round(verified.reduce(function (s, c) { return s + c.verdict; }, 0) / verified.length);
+  return { count: verified.length, avg: avg };
+}
+function clueCardHtml(clue) {
+  var c = companyById(clue.companyId);
+  var rel = RELIABILITY[clue.type];
+  var stars = "★".repeat(rel.stars) + "☆".repeat(5 - rel.stars);
+  var isNew = clue.day === G.day && G.phase === "playing";
+  var rec = sourceRecord(clue.source);
+  var verdictHtml = "";
+  if (clue.verdict !== null) {
+    var vCol = clue.verdict >= 62 ? "var(--up)" : clue.verdict <= 38 ? "var(--down)" : "var(--dim)";
+    verdictHtml = '<span class="chip" style="background:rgba(118,128,142,.13);color:' + vCol + '">검증: 진실 가능성 ' + clue.verdict + '%</span>';
+  } else if (clue.type !== "탐문수사" && G.phase === "playing") {
+    verdictHtml = '<button class="quick-btn" ' + (G.investigatePoints <= 0 ? "disabled style=\"opacity:.4\"" : "") + ' onclick="doVerify(' + clue.id + ')">검증 수사 (남은 ' + G.investigatePoints + '회)</button>';
+  }
+  return '<article class="glass" style="padding:16px 18px' + (isNew ? ';border-color:rgba(0,113,227,.4)' : '') + '">' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+      '<span class="chip ' + (clue.sentiment > 0 ? "chip-up" : "chip-down") + '">' + (clue.sentiment > 0 ? "호재" : "악재") + '</span>' +
+      '<span class="chip">' + rel.label + ' ' + stars + '</span>' +
+      '<span class="chip">' + clue.day + '일째</span>' +
+      (isNew ? '<span class="chip" style="background:var(--accent);color:#fff">오늘 도착</span>' : '') +
+      (clue.foreshadow ? '<span class="chip chip-gold">반전의 복선이었다</span>' : '') +
+    '</div>' +
+    '<h3 style="font-size:16px;line-height:1.4;margin-top:10px">' + esc(clue.title) + '</h3>' +
+    '<p class="small dim" style="margin-top:6px">' + esc(clue.body) + '</p>' +
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">' +
+      '<p class="tiny faint">출처: ' + esc(clue.source) + (rec ? ' · 검증 이력 ' + rec.count + '건, 평균 진실 가능성 ' + rec.avg + '%' : '') + '</p>' +
+      verdictHtml +
+    '</div>' +
+    (c ? '<button class="small bold" style="color:var(--accent);margin-top:8px;min-height:36px" onclick="openCompany(\'' + c.id + '\')">' + esc(c.name) + ' 종목 보기 →</button>' : '') +
+  '</article>';
+}
+function cluesHtml() {
+  var filters = [{ id: "all", label: "전체" }, { id: "today", label: "오늘 도착" }]
+    .concat(G.companies.map(function (c) { return { id: c.id, label: c.tag }; }));
+  var list = G.clues.slice().reverse().filter(function (cl) {
+    if (clueFilter === "all") return true;
+    if (clueFilter === "today") return cl.day === G.day;
+    return cl.companyId === clueFilter;
+  });
+  return '<h2 style="font-size:19px;margin:22px 2px 6px">단서 수첩</h2>' +
+    '<p class="small dim" style="margin:0 2px 12px">공시는 믿을 만하고 소문은 반반입니다. 같은 출처가 반복해서 거짓말하면 검증 이력에 드러나요. 하루 2회, 탐문·검증 수사를 쓸 수 있습니다.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' + filters.map(function (f) {
+      return '<button class="mark-btn" aria-pressed="' + (clueFilter === f.id) + '" onclick="setClueFilter(\'' + f.id + '\')">' + esc(f.label) + '</button>';
+    }).join("") + '</div>' +
+    (list.length ? '<div style="display:grid;gap:12px">' + list.map(clueCardHtml).join("") + '</div>'
+      : '<p class="small dim">해당하는 단서가 없습니다.</p>');
+}
+function setClueFilter(f) { clueFilter = f; render(); }
+
+/* ---------- 추리 보드 ---------- */
+function boardHtml() {
+  var rows = G.companies.map(function (c) {
+    var clues = G.clues.filter(function (cl) { return cl.companyId === c.id; });
+    var score = evidenceScore(clues);
+    var fin = financialScore(c);
+    var temp = sentimentTemp(c, livePrice(c));
+    var pos = clues.filter(function (x) { return x.sentiment > 0; }).length;
+    var neg = clues.filter(function (x) { return x.sentiment < 0; }).length;
+    var conflict = hasConflict(clues);
+    var barW = Math.min(50, Math.abs(score) / 20 * 50);
+    return { c: c, score: score, fin: fin, temp: temp, pos: pos, neg: neg, conflict: conflict, barW: barW, clueCount: clues.length };
+  }).sort(function (a, b) { return b.score - a.score; });
+  var cards = rows.map(function (r) {
+    var c = r.c;
+    return '<div class="glass" style="padding:16px 18px">' +
+      '<div style="display:flex;gap:12px;align-items:center">' + tagHtml(c, 40) +
+      '<button style="flex:1;min-width:0;text-align:left" onclick="openCompany(\'' + c.id + '\')">' +
+        '<span class="bold" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.name) + '</span>' +
+        '<span class="tiny faint num">현재가 <span data-lp="' + c.id + '">' + fmt(livePrice(c)) + '</span>원 · <span data-chgpct="' + c.id + '" style="color:' + colorOf(livePrice(c) - c.prevClose) + '">' + fmtPct((livePrice(c) - c.prevClose) / c.prevClose * 100) + '</span></span></button>' +
+      (c.mark ? '<span class="chip chip-dark">' + c.mark + '</span>' : '') +
+      (r.conflict ? '<span class="chip chip-gold">단서 모순</span>' : '') +
+      '</div>' +
+      '<div style="margin-top:14px">' +
+        '<div style="display:flex;justify-content:space-between" class="tiny"><span class="bold dim">증거 점수</span><span class="num bold" style="color:' + colorOf(r.score) + '">' + (r.score > 0 ? "+" : "") + r.score + '</span></div>' +
+        '<div class="bar-track" style="margin-top:5px"><span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(16,17,20,.25)"></span>' +
+        '<span class="bar-fill" style="position:absolute;top:0;bottom:0;' + (r.score >= 0 ? "left:50%" : "right:50%") + ';width:' + r.barW + '%;background:' + (r.score >= 0 ? "var(--up)" : "var(--down)") + '"></span></div>' +
+      '</div>' +
+      '<p class="tiny dim" style="margin-top:10px">호재 단서 ' + r.pos + '건 · 악재 단서 ' + r.neg + '건 · ' + financialLabel(r.fin) + ' · 투자심리 ' + tempLabel(r.temp) + (r.temp > 0 ? " +" : " ") + r.temp + '°' +
+      (r.conflict ? ' · <b style="color:#6b5600">믿을 만한 단서끼리 서로 반대예요. 검증 수사가 필요합니다.</b>' : '') + '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + ["유력", "의심", "제외"].map(function (m) {
+        return '<button class="mark-btn" aria-pressed="' + (c.mark === m) + '" onclick="setMark(\'' + c.id + '\',\'' + m + '\')">' + m + '</button>';
+      }).join("") + '</div>' +
+    '</div>';
+  }).join("");
+  var rivalTrades = G.rival.disclosed.slice(0, 8).map(function (t) {
+    var c = companyById(t.companyId);
+    return '<div class="kv"><span>' + t.day + '일째 · ' + esc(c ? c.name : t.companyId) + '</span>' +
+      '<b class="num" style="color:' + (t.side === "buy" ? "var(--up)" : "var(--down)") + '">' + (t.side === "buy" ? "공개 매수" : "공개 매도") + ' ' + fmt(t.qty) + '주</b></div>';
+  }).join("");
+  var pred = G.prediction;
+  var options = function (sel) {
+    return '<option value="">회사 선택</option>' + G.companies.map(function (c) {
+      return '<option value="' + c.id + '"' + (sel === c.id ? " selected" : "") + '>' + esc(c.name) + '</option>';
+    }).join("");
+  };
+  return '<h2 style="font-size:19px;margin:22px 2px 6px">추리 보드</h2>' +
+    '<p class="small dim" style="margin:0 2px 14px">증거 점수는 단서의 신뢰도와 검증 결과를 반영합니다. 검증에서 거짓으로 드러난 단서는 반대쪽 증거가 돼요. 재무 지표와 증거가 어긋나는 회사를 조심하세요.</p>' +
+    '<div class="grid2">' + cards + '</div>' +
+    '<div class="glass-dark" style="padding:20px;margin-top:16px">' +
+      '<h3 style="font-size:17px">라이벌 큰손 \'검은손\'</h3>' +
+      '<p class="small" style="color:rgba(255,255,255,.82);margin-top:6px">추정 자산 <b class="num">' + fmt(G.rival.assetEstimate) + '원</b> · 추정 수익률 <b class="num">' + fmtPct(G.rival.returnPctEstimate) + '</b>. 그가 공개적으로 사는 종목, 따라 사야 할까요, 피해야 할까요? 미끼를 던지는 날도 있습니다.</p>' +
+      '<div style="margin-top:10px">' + (rivalTrades || '<p class="small" style="color:rgba(255,255,255,.7)">아직 공개된 매매가 없습니다.</p>') + '</div>' +
+    '</div>' +
+    (G.phase === "playing"
+      ? '<div class="glass-strong" style="padding:20px;margin-top:14px">' +
+        '<h3 style="font-size:17px">최종 추리 제출</h3>' +
+        '<p class="small dim" style="margin-top:6px">실적 발표에서 대박이 날 회사와 어닝 쇼크가 날 회사를 지목하세요. 맞힌 개수마다 보너스가 붙고, <b>일찍 제출할수록 보너스가 큽니다.</b> 제출 후에도 수정할 수 있지만 보너스 기준일은 마지막 제출일이에요.</p>' +
+        (pred ? '<p class="small" style="margin-top:10px">현재 제출: 대박 후보 <b>' + esc((companyById(pred.jackpotId) || {}).name || "") + '</b> · 어닝 쇼크 후보 <b>' + esc((companyById(pred.bombId) || {}).name || "") + '</b> (' + pred.day + '일째 제출)</p>' : '') +
+        '<label class="small bold" style="display:block;margin-top:14px">대박 후보<select class="field" id="pred-jackpot" style="margin-top:6px" onchange="predJackpot=this.value">' + options(predJackpot || (pred ? pred.jackpotId : "")) + '</select></label>' +
+        '<label class="small bold" style="display:block;margin-top:12px">어닝 쇼크 후보<select class="field" id="pred-bomb" style="margin-top:6px" onchange="predBomb=this.value">' + options(predBomb || (pred ? pred.bombId : "")) + '</select></label>' +
+        '<button class="btn btn-primary btn-block" style="margin-top:16px" onclick="submitPred()">최종 추리 제출하기</button></div>'
+      : '');
+}
+function submitPred() {
+  var j = document.getElementById("pred-jackpot").value;
+  var b = document.getElementById("pred-bomb").value;
+  try {
+    if (!j || !b) throw new Error("대박 후보와 어닝 쇼크 후보를 모두 선택하세요.");
+    submitPrediction(S, j, b);
+    predJackpot = j; predBomb = b;
+    refresh(); render();
+    toast("최종 추리를 제출했어요. 실적 발표일에 보너스가 정해집니다.");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- 내 자산 ---------- */
+function assetChart() {
+  var hist = G.assetHistory.concat([{ day: G.day, asset: liveAsset() }]);
+  var W = 720, H = 190, pad = 14;
+  var vals = hist.map(function (h) { return h.asset; }).concat([START_CASH]);
+  var max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+  var range = (max - min) || 1; max += range * 0.12; min -= range * 0.12; range = max - min;
+  var x = function (i) { return pad + i / Math.max(1, hist.length - 1) * (W - pad * 2 - 70); };
+  var y = function (v) { return 12 + (max - v) / range * (H - 40); };
+  var pts = hist.map(function (h, i) { return x(i).toFixed(1) + "," + y(h.asset).toFixed(1); }).join(" ");
+  var last = hist[hist.length - 1];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="자산 추이 그래프">' +
+    '<line x1="' + pad + '" x2="' + (W - pad - 70) + '" y1="' + y(START_CASH) + '" y2="' + y(START_CASH) + '" stroke="rgba(16,17,20,.25)" stroke-dasharray="5 5"/>' +
+    '<text x="' + (W - pad - 62) + '" y="' + (y(START_CASH) + 4) + '" font-size="12" fill="#7c838d">시작 1,000만</text>' +
+    '<polyline points="' + pts + '" fill="none" stroke="#0071e3" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + x(hist.length - 1) + '" cy="' + y(last.asset) + '" r="5" fill="#0071e3"/>' +
+    '</svg>';
+}
+function assetsHtml() {
+  var orders = G.orders.map(function (o) {
+    var c = companyById(o.companyId);
+    return '<div class="kv"><span>' + esc(c ? c.name : o.companyId) + ' · ' + (o.side === "buy" ? '<b class="up">매수</b>' : '<b class="down">매도</b>') + ' ' + fmt(o.qty) + '주 @ ' + fmt(o.limitPrice) + '원</span>' +
+      '<button class="quick-btn" onclick="cancelOrder(' + o.id + ')">취소</button></div>';
+  }).join("");
+  var trades = G.trades.slice(0, 30).map(function (t) {
+    var c = companyById(t.companyId);
+    var label = t.side === "buy" ? '<b class="up">매수</b>' : t.side === "sell" ? '<b class="down">매도</b>' : '<b style="color:#6b5600">' + esc(t.kind) + '</b>';
+    return '<div class="kv"><span>' + t.day + '일째 · ' + esc(c ? c.name : t.companyId) + ' ' + label + '</span>' +
+      '<span class="num">' + fmt(t.qty) + '주 @ ' + fmt(t.price) + '원' + (t.fee ? ' <span class="faint tiny">수수료 ' + fmt(t.fee) + '원</span>' : '') + '</span></div>';
+  }).join("");
+  return '<h2 style="font-size:19px;margin:22px 2px 12px">내 자산</h2>' +
+    '<div class="glass" style="padding:18px"><h3 style="font-size:16px;margin-bottom:8px">자산 추이</h3>' + assetChart() + '</div>' +
+    '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">미체결 지정가 주문</h3>' +
+      (orders || '<p class="small dim" style="margin-top:8px">미체결 주문이 없습니다.</p>') + '</div>' +
+    '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">거래 내역</h3>' +
+      (trades || '<p class="small dim" style="margin-top:8px">아직 거래 내역이 없습니다.</p>') + '</div>' +
+    '<div class="glass" style="padding:18px;margin-top:12px">' +
+      '<p class="bold">게임 파일 받기</p>' +
+      '<p class="small dim" style="margin-top:6px">CSS와 JavaScript가 모두 들어 있는 index.html 파일 하나를 받습니다. Git이나 Render에 그대로 올리면 공개 배포돼요.</p>' +
+      '<button class="btn btn-dark btn-block" style="margin-top:12px" onclick="downloadFile()">index.html 파일 받기</button>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="showSaveCode()">저장 코드 보기 (다른 기기로 옮기기)</button>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="confirmRestart()">새 사건 시작하기</button>' +
+    '</div>';
+}
+
+/* ---------- 모달 / 하루 진행 ---------- */
+function openModal(html) {
+  document.getElementById("overlay").insertAdjacentHTML("beforeend",
+    '<div class="modal-back" id="modal-back" onclick="if(event.target===this)closeModal()">' +
+    '<div class="glass-strong modal rise-in" role="dialog" aria-modal="true">' + html + '</div></div>');
+}
+function closeModal() { var m = document.getElementById("modal-back"); if (m) m.remove(); }
+function confirmAdvance() {
+  var last = G.day >= TOTAL_DAYS;
+  var newClues = G.clues.filter(function (c) { return c.day === G.day; }).length;
+  openModal('<h2 style="font-size:20px">' + (last ? "실적 발표일입니다" : G.day + "일째 장을 마감할까요?") + '</h2>' +
+    '<p class="small dim" style="margin-top:10px">' + (last
+      ? "8개 회사의 진실이 공개되고 사건이 종결됩니다. 지금 보유한 주식이 최종 자산이 돼요."
+      : "오늘 도착한 단서 " + newClues + "건이 가격에 반영되고, 지정가 주문이 체결 여부를 판정받습니다. 남은 수사 " + G.investigatePoints + "회는 사라져요.") + '</p>' +
+    '<div style="display:flex;gap:10px;margin-top:20px">' +
+    '<button class="btn btn-ghost" style="flex:1" onclick="closeModal()">아직이요</button>' +
+    '<button class="btn btn-dark" style="flex:1" onclick="doAdvance()">' + (last ? "실적 발표 보기" : "장 마감하기") + '</button></div>');
+}
+function doAdvance() {
+  closeModal();
+  try {
+    advanceDay(S);
+    refresh(); resetTicks();
+    if (G.phase === "finished") {
+      stopTicking();
+      recordCount += 1;
+      if (!best || G.final.returnPct > best.returnPct) best = { grade: G.final.grade, returnPct: G.final.returnPct, asset: G.final.asset };
+      selectedId = null; render(); window.scrollTo({ top: 0 });
+      return;
+    }
+    render(); startTicking(); window.scrollTo({ top: 0 });
+    if (G.day === 9 && G.twist) showTwistModal();
+    else showSummaryModal();
+  } catch (e) { toast(e.message, true); }
+}
+function moversHtml(movers) {
+  return movers.map(function (m) {
+    var c = companyById(m.companyId);
+    return '<div class="kv"><span>' + esc(c ? c.name : m.companyId) + '</span>' +
+      '<b class="num" style="color:' + colorOf(m.pct) + '">' + fmtPct(m.pct) + '</b></div>';
+  }).join("");
+}
+function showSummaryModal() {
+  var s = G.summary; if (!s) return;
+  openModal('<p class="tiny bold faint">' + s.day + '일째 마감 보고서</p>' +
+    '<h2 style="font-size:20px;line-height:1.35;margin-top:6px">' + esc(s.headline) + '</h2>' +
+    (s.lines.length ? '<div style="display:grid;gap:8px;margin-top:14px">' + s.lines.map(function (l) {
+      return '<p class="small glass-tint" style="padding:10px 12px">' + esc(l) + '</p>';
+    }).join("") + '</div>' : '') +
+    '<h3 style="font-size:15px;margin-top:18px">어제 등락</h3><div style="margin-top:4px">' + moversHtml(s.movers) + '</div>' +
+    '<button class="btn btn-dark btn-block" style="margin-top:18px" onclick="closeModal()">' + G.day + '일째 수사 시작</button>');
+}
+function showTwistModal() {
+  var s = G.summary;
+  var foreshadow = G.clues.filter(function (c) { return c.foreshadow && c.day < 9; })
+    .sort(function (a, b) { return a.day - b.day || a.id - b.id; });
+  openModal('<p class="tiny bold" style="color:var(--up)">9일째 아침 · 반전 공개</p>' +
+    '<h2 style="font-size:21px;line-height:1.35;margin-top:6px">' + esc(s ? s.headline : "반전이 공개됐습니다") + '</h2>' +
+    (s && s.lines.length ? '<div style="display:grid;gap:8px;margin-top:14px">' + s.lines.map(function (l) {
+      return '<p class="small glass-tint" style="padding:10px 12px">' + esc(l) + '</p>';
+    }).join("") + '</div>' : '') +
+    '<h3 style="font-size:15px;margin-top:18px">복선 되짚기 — 처음부터 깔려 있던 단서들</h3>' +
+    '<div style="display:grid;gap:10px;margin-top:10px">' + foreshadow.map(function (cl) {
+      var c = companyById(cl.companyId);
+      return '<div class="glass-tint" style="padding:12px 14px"><p class="tiny bold faint">' + cl.day + '일째 · ' + esc(c ? c.name : "") + '</p>' +
+        '<p class="small bold" style="margin-top:3px">' + esc(cl.title) + '</p></div>';
+    }).join("") + '</div>' +
+    (s ? '<h3 style="font-size:15px;margin-top:18px">어제 등락</h3><div style="margin-top:4px">' + moversHtml(s.movers) + '</div>' : '') +
+    '<button class="btn btn-dark btn-block" style="margin-top:18px" onclick="closeModal()">9일째 수사 시작</button>');
+}
+function confirmRestart() {
+  openModal('<h2 style="font-size:20px">새 사건을 시작할까요?</h2>' +
+    '<p class="small dim" style="margin-top:10px">진행 중인 사건은 사라지고, 새로운 미끼와 숨은 주인공이 배정됩니다.</p>' +
+    '<div style="display:flex;gap:10px;margin-top:20px">' +
+    '<button class="btn btn-ghost" style="flex:1" onclick="closeModal()">취소</button>' +
+    '<button class="btn btn-dark" style="flex:1" onclick="closeModal();startGame()">새 사건 시작</button></div>');
+}
+
+/* ---------- 최종 보고서 ---------- */
+function finalHtml() {
+  var f = G.final;
+  var reveals = f.reveals.slice().sort(function (a, b) { return b.revealPct - a.revealPct; }).map(function (r) {
+    var c = companyById(r.companyId);
+    var h = holdingOf(r.companyId);
+    return '<div class="kv" style="align-items:flex-start"><span>' + esc(c ? c.name : r.companyId) +
+      '<span class="tiny faint" style="display:block">' + esc(r.truthLabel) + ' · 진실 단서 ' + r.trueClues + '건 / 가짜 단서 ' + r.fakeClues + '건' + (h ? ' · 보유 ' + fmt(h.qty) + '주' : '') + '</span></span>' +
+      '<span style="text-align:right"><b class="num" style="color:' + colorOf(r.revealPct) + '">' + fmtPct(r.revealPct) + '</b>' +
+      '<span class="tiny faint num" style="display:block">최종가 ' + fmt(r.finalPrice) + '원</span></span></div>';
+  }).join("");
+  var predHtml = "";
+  if (f.prediction) {
+    var p = f.prediction;
+    predHtml = '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">최종 추리 결과</h3>' +
+      '<div class="kv"><span>대박 후보: ' + esc((companyById(p.jackpotId) || {}).name || "") + '</span><b style="color:' + (p.jackpotCorrect ? "var(--up)" : "var(--down)") + '">' + (p.jackpotCorrect ? "적중" : "빗나감") + '</b></div>' +
+      '<div class="kv"><span>어닝 쇼크 후보: ' + esc((companyById(p.bombId) || {}).name || "") + '</span><b style="color:' + (p.bombCorrect ? "var(--up)" : "var(--down)") + '">' + (p.bombCorrect ? "적중" : "빗나감") + '</b></div>' +
+      '<p class="small dim">' + p.day + '일째 제출' + (p.bonus > 0 ? ' · 보너스 <b class="num" style="color:var(--text)">' + fmt(p.bonus) + '원</b> 입금' : ' · 보너스 없음') + '</p></div>';
+  }
+  var twistHtml = "";
+  if (f.twist) {
+    var decoy = companyById(f.twist.decoyId), gem = companyById(f.twist.gemId);
+    twistHtml = '<div class="glass-dark" style="padding:20px;margin-top:12px"><h3 style="font-size:16px">반전의 진실</h3>' +
+      '<p class="small" style="color:rgba(255,255,255,.85);margin-top:8px">모두가 주목하던 <b>' + esc(decoy ? decoy.name : "") + '</b>은(는) ' +
+      (f.twist.variant === 1 ? "장부를 꾸민 미끼였고" : "작전 세력이 끌어올린 미끼였고") +
+      ', 외면받던 <b>' + esc(gem ? gem.name : "") + '</b>이(가) ' +
+      (f.twist.variant === 1 ? "자회사 지분을 숨긴 진짜 주인공이었습니다." : "핵심 특허를 숨긴 진짜 주인공이었습니다.") +
+      ' 복선은 1일째부터 단서 수첩에 깔려 있었어요.</p></div>';
+  }
+  return '<div class="glass-strong rise-in" style="padding:24px;margin-top:14px;position:relative;overflow:hidden">' +
+    '<p class="tiny bold faint">사건 종결 보고서 · 의뢰자 우삭이</p>' +
+    '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
+      '<div class="stamp-in" style="width:92px;height:92px;border:4px solid var(--up);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--up);flex-shrink:0">' +
+      '<span style="font-size:36px;font-weight:900;line-height:1">' + f.grade + '</span><span class="tiny bold">등급</span></div>' +
+      '<div style="flex:1;min-width:200px"><h2 style="font-size:24px">' + esc(f.gradeTitle) + '</h2>' +
+      '<p class="xbold num" style="font-size:28px;margin-top:6px">' + fmt(f.asset) + '원</p>' +
+      '<p class="bold num" style="color:' + colorOf(f.returnPct) + '">최종 수익률 ' + fmtPct(f.returnPct) + ' (' + fmtSigned(f.asset - START_CASH) + '원)</p></div>' +
+    '</div>' +
+    '<p class="small dim" style="margin-top:16px">' + esc(f.comment) + '</p>' +
+    '<p class="small" style="margin-top:10px">라이벌 큰손 \'검은손\' 최종 수익률 <b class="num">' + fmtPct(f.rival.returnPct) + '</b> (' + fmt(f.rival.asset) + '원) — ' +
+    (f.returnPct >= f.rival.returnPct ? "탐정이 이겼습니다." : "이번엔 그가 한 수 위였습니다.") + '</p>' +
+    (best ? '<p class="tiny faint" style="margin-top:8px">역대 최고: ' + best.grade + '등급 ' + fmtPct(best.returnPct) + ' · 총 ' + recordCount + '건 해결</p>' : '') +
+    '<button class="btn btn-dark btn-block" style="margin-top:18px;font-size:16px;padding:14px" onclick="startGame()">새 사건 시작하기</button>' +
+    '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="downloadFile()">index.html 파일 받기</button>' +
+  '</div>' +
+  twistHtml + predHtml +
+  '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">8개 회사의 진실</h3>' + reveals + '</div>' +
+  (G.summary && G.summary.lines.length
+    ? '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">실적 발표 기록</h3>' +
+      G.summary.lines.map(function (l) { return '<p class="small dim" style="margin-top:8px">' + esc(l) + '</p>'; }).join("") + '</div>'
+    : '');
+}
+
+/* ---------- 렌더 ---------- */
+function render() {
+  if (!S || !G) { renderIntro(); return; }
+  var main;
+  if (selectedId && companyById(selectedId)) main = detailHtml(companyById(selectedId));
+  else if (tab === "clues") main = cluesHtml();
+  else if (tab === "board") main = boardHtml();
+  else if (tab === "assets") main = assetsHtml();
+  else main = marketHtml();
+  document.getElementById("app").innerHTML =
+    headerHtml() + holdingsHtml() +
+    (G.phase === "finished" && !selectedId && tab === "market" ? finalHtml() : main) +
+    tabbarHtml();
+  updateOrderEstimate();
+  saveGame();
+  if (bookTimer) { clearInterval(bookTimer); bookTimer = null; }
+  if (selectedId && G.phase === "playing") {
+    bookTimer = setInterval(function () {
+      var el = document.getElementById("book");
+      var c = companyById(selectedId);
+      if (el && c) { el.outerHTML = orderBookHtml(c); }
+    }, 3200);
+  }
+}
+loadGame();
+
+</script>
+</body>
+</html>
