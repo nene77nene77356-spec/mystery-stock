@@ -1,11 +1,5 @@
 <!doctype html>
-<!--
-  미스터리 주식 탐정 — 공개 배포용 단일 파일 버전
-  이 파일 하나(index.html)만 있으면 됩니다. CSS와 JavaScript가 모두 안에 들어 있어요.
-  · Git: 저장소에 index.html 로 올려 GitHub Pages 등으로 공개
-  · Render: Static Site 로 만들고 Publish Directory 에 이 파일이 있는 폴더 지정
-  별도 JS 파일이나 서버, 데이터베이스는 필요 없습니다.
--->
+<!-- 미스터리 주식 탐정 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
@@ -1705,21 +1699,6 @@ function importSaveCode() {
 window.addEventListener("pagehide", saveGame);
 document.addEventListener("visibilitychange", function () { if (document.hidden) saveGame(); });
 
-/* ---------- 파일 받기 (공개 배포용) ---------- */
-function downloadFile() {
-  var clone = document.documentElement.cloneNode(true);
-  var app = clone.querySelector("#app"); if (app) app.innerHTML = "";
-  var ov = clone.querySelector("#overlay"); if (ov) ov.innerHTML = "";
-  var html = "<!doctype html>\n" + clone.outerHTML;
-  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "index.html";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  toast("index.html 파일을 받았어요. Git이나 Render에 그대로 올리면 공개됩니다.");
-}
-
 /* ---------- 인트로 ---------- */
 function renderIntro() {
   stopTicking();
@@ -1752,11 +1731,6 @@ function renderIntro() {
     '</div>' +
     '<h2 style="font-size:18px;margin:22px 2px 12px">수사 대상 8개 회사</h2>' +
     '<div class="grid2">' + companies + '</div>' +
-    '<div class="glass" style="padding:18px 20px;margin-top:18px">' +
-      '<p class="bold">이 게임을 공개 배포하고 싶다면</p>' +
-      '<p class="small dim" style="margin-top:6px">아래 버튼으로 받는 <b>index.html 파일 하나</b>에 CSS와 JavaScript가 모두 들어 있어요. Git 저장소에 올리거나 Render Static Site에 그대로 올리면 바로 공개됩니다. 별도 JS 파일이나 서버는 필요 없어요.</p>' +
-      '<button class="btn btn-dark btn-block" style="margin-top:14px" onclick="downloadFile()">index.html 파일 받기</button>' +
-    '</div>' +
     '</div>';
 }
 function startGame() {
@@ -2292,10 +2266,8 @@ function assetsHtml() {
     '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">거래 내역</h3>' +
       (trades || '<p class="small dim" style="margin-top:8px">아직 거래 내역이 없습니다.</p>') + '</div>' +
     '<div class="glass" style="padding:18px;margin-top:12px">' +
-      '<p class="bold">게임 파일 받기</p>' +
-      '<p class="small dim" style="margin-top:6px">CSS와 JavaScript가 모두 들어 있는 index.html 파일 하나를 받습니다. Git이나 Render에 그대로 올리면 공개 배포돼요.</p>' +
-      '<button class="btn btn-dark btn-block" style="margin-top:12px" onclick="downloadFile()">index.html 파일 받기</button>' +
-      '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="showSaveCode()">저장 코드 보기 (다른 기기로 옮기기)</button>' +
+      '<p class="bold">게임 관리</p>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px" onclick="showSaveCode()">저장 코드 보기 (다른 기기로 옮기기)</button>' +
       '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="confirmRestart()">새 사건 시작하기</button>' +
     '</div>';
 }
@@ -2421,7 +2393,6 @@ function finalHtml() {
     (f.returnPct >= f.rival.returnPct ? "탐정이 이겼습니다." : "이번엔 그가 한 수 위였습니다.") + '</p>' +
     (best ? '<p class="tiny faint" style="margin-top:8px">역대 최고: ' + best.grade + '등급 ' + fmtPct(best.returnPct) + ' · 총 ' + recordCount + '건 해결</p>' : '') +
     '<button class="btn btn-dark btn-block" style="margin-top:18px;font-size:16px;padding:14px" onclick="startGame()">새 사건 시작하기</button>' +
-    '<button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="downloadFile()">index.html 파일 받기</button>' +
   '</div>' +
   twistHtml + predHtml +
   '<div class="glass" style="padding:18px;margin-top:12px"><h3 style="font-size:16px">8개 회사의 진실</h3>' + reveals + '</div>' +
